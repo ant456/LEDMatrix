@@ -529,9 +529,11 @@ def _load_display_partial():
     """Load display settings partial"""
     if pages_v3.config_manager:
         main_config = pages_v3.config_manager.load_config()
+        backend = main_config.get('display', {}).get('hardware', {}).get('backend', 'hardware')
         return render_template('v3/partials/display.html',
                              main_config=main_config,
-                             is_pi5=is_raspberry_pi_5())
+                             is_pi5=is_raspberry_pi_5(),
+                             is_remote_esp32=(backend == 'remote_esp32'))
 
 def _plugin_default_duration(plugin_id, plugin_config):
     """Seconds a plugin shows each screen when the Rotation page sets none.

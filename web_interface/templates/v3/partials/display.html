@@ -114,6 +114,7 @@
                     </div>
                 </div>
 
+                {% if not is_remote_esp32 %}
                 <div class="form-group" id="setting-display-hardware_mapping" data-setting-key="display.hardware.hardware_mapping">
                     <label for="hardware_mapping" class="block text-sm font-medium text-gray-700">Hardware Mapping{{ ui.help_tip('How the LED panel is wired to the Pi.\nUse "Adafruit HAT PWM" for an Adafruit RGB Matrix HAT/Bonnet with the PWM solder mod; "Adafruit HAT" without it (no hardware pulsing, so expect a little more flicker); "Regular" for direct GPIO wiring and for the Adafruit Triple LED Matrix Bonnet.', 'Hardware Mapping') }}</label>
                     {#- Saving posts what is selected, so a stored value must render selected
@@ -157,8 +158,10 @@
                         <option value="BGR" {% if main_config.display.hardware.get('led_rgb_sequence', 'RGB') == "BGR" %}selected{% endif %}>BGR</option>
                     </select>
                 </div>
+                {% endif %}
             </div>
 
+            {% if not is_remote_esp32 %}
             <!-- Advanced hardware settings: niche-panel and deep tuning fields.
                  Collapsed by default; reuses the same nested-section shell as
                  plugin config forms, so toggleSection() and the settings
@@ -396,6 +399,7 @@
         </div>
                 </div> <!-- /#display-section-advanced-hardware (nested-content) -->
             </div> <!-- /advanced hardware nested-section -->
+            {% endif %}
         </div>
 
         <!-- Vegas Scroll Mode Settings -->
