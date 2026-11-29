@@ -33,6 +33,11 @@ setup_logging(format_type=(
 logging.getLogger('werkzeug').setLevel(logging.WARNING)  # request_logging covers requests
 logging.getLogger('urllib3').setLevel(logging.WARNING)
 
+# Same reasoning as run.py: plugin config previews rendered by the web UI
+# hit the same hardcoded-Linux-font-path plugin code. See src/common/font_compat.py.
+from src.common import font_compat
+font_compat.install()
+
 from src.config_manager import ConfigManager
 from src.web_interface.error_handler import describe_exception
 from src.common.path_safety import (

@@ -71,6 +71,13 @@ if os.name == 'nt':
 setup_logging(level=log_level, format_type=format_type, include_location=debug_mode,
              log_file=_win_log_file)
 
+# Before any plugin loads: makes plugins' hardcoded Linux font paths/names
+# (e.g. DejaVuSansMono-Bold.ttf) fall back to this project's own bundled
+# copies when the real thing isn't present (always true on Windows) --
+# see src/common/font_compat.py. A no-op wherever the real font exists.
+from src.common import font_compat
+font_compat.install()
+
 # Now import the display controller
 from src.display_controller import main
 
