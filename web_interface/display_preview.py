@@ -9,9 +9,11 @@ import base64
 import time
 from typing import Any, Dict, Optional
 
+from src.common.runtime_paths import shared_tmp_path
+
 #: Where DisplayManager writes the snapshot. Written atomically (a temp file
 #: and os.replace), so a read never sees half a PNG.
-SNAPSHOT_PATH = "/tmp/led_matrix_preview.png"  # nosec B108 - fixed path shared with display_manager
+SNAPSHOT_PATH = shared_tmp_path("led_matrix_preview.png")  # fixed path shared with display_manager
 
 
 def read_snapshot_base64(path: Optional[str] = None) -> str:

@@ -14,6 +14,7 @@ from web_interface.blueprints.api_v3 import (
     subprocess, success_response, tempfile,
 )
 from src.common.path_safety import safe_path_component
+from src.common.runtime_paths import shared_tmp_path
 from src import display_watchdog
 from src.common import sync_manager as _sync
 from src import error_aggregator as _errors
@@ -204,7 +205,7 @@ def get_health():
 @api_v3.route('/hardware/status', methods=['GET'])
 def get_hardware_status():
     """Return LED matrix hardware initialization status written by display_manager at startup."""
-    status_path = "/tmp/led_matrix_hw_status.json"  # nosec B108
+    status_path = shared_tmp_path("led_matrix_hw_status.json")
     try:
         with open(status_path) as f:
             hw_data = json.load(f)

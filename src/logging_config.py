@@ -131,6 +131,15 @@ def setup_logging(
     else:
         formatter = ContextualFormatter(include_context=True, include_location=include_location)
     
+    # Windows' console codepage (cp1252/cp850) can't encode characters like
+    # '→' that show up in some log messages; re-wrap stdout as UTF-8
+    # rather than crash mid-log. No-op on POSIX, where stdout is already UTF-8.
+    if os.name == 'nt':
+        try:
+            sys.stdout.reconfigure(encoding='utf-8', errors='backslashreplace')
+        except (AttributeError, ValueError):
+            pass
+
     # Console handler (always add)
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(level)

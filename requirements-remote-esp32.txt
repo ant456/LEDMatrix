@@ -1,0 +1,2 @@
+# Only needed when display.hardware.backend == "remote_esp32" (src/remote_matrix.py).
+websockets>=12.0,<16.0

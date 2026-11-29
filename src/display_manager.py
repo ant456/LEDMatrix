@@ -56,6 +56,7 @@ import zlib
 import freetype
 
 from src.common import snapshot_policy
+from src.common.runtime_paths import shared_tmp_path
 from src import display_watchdog
 from src.common.frame_timing import (
     FrameTimingRecorder, install_gc_monitor, uninstall_gc_monitor)
@@ -308,8 +309,8 @@ class DisplayManager:
         # reads). Cadence/skip decisions live in src/common/snapshot_policy.py:
         # the viewer rate only while the web SSE broadcaster keeps the viewer
         # marker fresh; unchanged frames are never re-encoded, only mtime-touched.
-        self._snapshot_path = "/tmp/led_matrix_preview.png"  # nosec B108 - fixed path intentional; web UI reads same path
-        self._viewer_marker_path = "/tmp/led_matrix_preview_viewer"  # nosec B108 - touched by web SSE broadcaster
+        self._snapshot_path = shared_tmp_path("led_matrix_preview.png")  # fixed path intentional; web UI reads same path
+        self._viewer_marker_path = shared_tmp_path("led_matrix_preview_viewer")  # touched by web SSE broadcaster
         self._last_snapshot_ts = 0.0
         self._last_snapshot_touch_ts = 0.0
         self._last_snapshot_digest: Optional[int] = None
@@ -393,10 +394,10 @@ class DisplayManager:
         
         self._setup_matrix()
         logger.info("Matrix setup completed in %.3f seconds", time.time() - start_time)
-        # Only a real panel's swaps wait on its refresh: the emulator and the
-        # fallback canvas pace themselves, so "slower than the cap" would be
-        # noise there.
-        if self.matrix is not None and os.environ.get('EMULATOR', 'false') != 'true':
+        # Only a real panel's swaps wait on its refresh: the emulator, the
+        # remote-ESP32 backend, and the fallback canvas pace themselves, so
+        # "slower than the cap" would be noise there.
+        if self.matrix is not None and not getattr(self, '_self_paced', False):
             self.frame_timing.plan_refresh(self.refresh_hz)
         self._setup_scan_order_compensation()
         
@@ -443,33 +444,49 @@ class DisplayManager:
             # Allow callers (e.g., web UI) to force non-hardware fallback mode
             if getattr(self, '_force_fallback', False):
                 raise RuntimeError('Forced fallback mode requested')
-            options = RGBMatrixOptions()
-            
+
             # Hardware configuration
             hardware_config = self.config.get('display', {}).get('hardware', {})
             runtime_config = self.config.get('display', {}).get('runtime', {})
+            backend = hardware_config.get('backend', 'hardware')
+            # Only a real panel's swaps wait on its refresh: the emulator and
+            # the remote-ESP32 backend both pace themselves in software.
+            self._self_paced = backend == 'remote_esp32' or os.environ.get('EMULATOR', 'false') == 'true'
 
-            # The library has no error path for many settings it can't use:
-            # it returns no matrix (which the binding doesn't check, so the
-            # process crashes on its next call) or calls abort(), and systemd
-            # restarts the service into the same crash. Refuse those first so
-            # they become a logged, reported fallback (src/matrix_support.py).
-            refused = refusal_message(library_refusals(
-                hardware_config, runtime_config, pi5=is_raspberry_pi_5()))
-            if refused:
-                if os.getenv("EMULATOR", "false") != "true":
-                    raise MatrixSettingsRefused(refused)
-                logger.warning("Emulator mode: continuing, but on a real panel the display would not start. %s", refused)
-            
-            # Every option comes from display.hardware / display.runtime, in
-            # one place that scripts/scroll_speeds.py shares.
-            self.apply_matrix_options(options, self.config)
-            
-            logger.info(f"Initializing RGB Matrix with settings: rows={options.rows}, cols={options.cols}, chain_length={options.chain_length}, parallel={options.parallel}, hardware_mapping={options.hardware_mapping}")
-            
-            # Initialize the matrix
-            self.matrix = RGBMatrix(options=options)
-            logger.info("RGB Matrix initialized successfully")
+            if backend == 'remote_esp32':
+                # Dumb-remote-display backend: no real/emulated rgbmatrix
+                # library involved at all, so none of the library-refusal
+                # checks below apply. See src/remote_matrix.py.
+                from src.remote_matrix import RemoteEspMatrix
+                self.matrix = RemoteEspMatrix(
+                    hardware_config, self.config.get('display', {}).get('remote_esp32', {}))
+                logger.info(
+                    "Remote ESP32 matrix backend initialized: %sx%s -> %s",
+                    self.matrix.width, self.matrix.height, self.matrix.target_label)
+            else:
+                options = RGBMatrixOptions()
+
+                # The library has no error path for many settings it can't use:
+                # it returns no matrix (which the binding doesn't check, so the
+                # process crashes on its next call) or calls abort(), and systemd
+                # restarts the service into the same crash. Refuse those first so
+                # they become a logged, reported fallback (src/matrix_support.py).
+                refused = refusal_message(library_refusals(
+                    hardware_config, runtime_config, pi5=is_raspberry_pi_5()))
+                if refused:
+                    if os.getenv("EMULATOR", "false") != "true":
+                        raise MatrixSettingsRefused(refused)
+                    logger.warning("Emulator mode: continuing, but on a real panel the display would not start. %s", refused)
+
+                # Every option comes from display.hardware / display.runtime, in
+                # one place that scripts/scroll_speeds.py shares.
+                self.apply_matrix_options(options, self.config)
+
+                logger.info(f"Initializing RGB Matrix with settings: rows={options.rows}, cols={options.cols}, chain_length={options.chain_length}, parallel={options.parallel}, hardware_mapping={options.hardware_mapping}")
+
+                # Initialize the matrix
+                self.matrix = RGBMatrix(options=options)
+                logger.info("RGB Matrix initialized successfully")
 
             # Create double buffer for smooth updates. The canvases are always
             # full physical size — they back the real chain regardless of mode.
@@ -551,12 +568,12 @@ class DisplayManager:
         # advice on it.
         _hw_status = {"ok": self.matrix is not None, "error": _init_error_str,
                       "cause": None if self.matrix is not None else _init_cause}
-        _status_path = "/tmp/led_matrix_hw_status.json"  # nosec B108
+        _status_path = shared_tmp_path("led_matrix_hw_status.json")
         try:
             if os.path.islink(_status_path):
                 logger.warning("Skipping hardware status write: %s is a symlink", _status_path)
             else:
-                _fd, _tmp_path = tempfile.mkstemp(dir="/tmp", prefix=".led_hw_")  # nosec B108
+                _fd, _tmp_path = tempfile.mkstemp(dir=os.path.dirname(_status_path), prefix=".led_hw_")  # nosec B108
                 try:
                     with os.fdopen(_fd, "w") as _f:
                         json.dump(_hw_status, _f)
@@ -1071,13 +1088,14 @@ class DisplayManager:
     def _setup_scan_order_compensation(self) -> None:
         """Work out which rows to show a refresh behind while scrolling.
 
-        See src/scan_order.py. Only on real hardware: the emulator has no scan
-        order, so there the lag would add the very step it removes elsewhere.
+        See src/scan_order.py. Only on real hardware: the emulator and the
+        remote-ESP32 backend have no scan order, so there the lag would add
+        the very step it removes elsewhere.
         """
         self._scan_lag_bands = None
         self._scan_history = deque(maxlen=1)
         if (self.matrix is None or self._double_sided is not None
-                or os.environ.get('EMULATOR', 'false') == 'true'):
+                or getattr(self, '_self_paced', False)):
             return
         display = self.config.get('display') or {}
         bands = scan_order.scan_lag_bands(

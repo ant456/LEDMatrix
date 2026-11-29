@@ -34,6 +34,7 @@ from src.common.path_safety import (
     resolve_under, safe_path_component, safe_relative_parts,
 )
 from src.common import snapshot_policy
+from src.common.runtime_paths import shared_tmp_path
 from werkzeug.exceptions import HTTPException
 from src.exceptions import ConfigError
 from src.plugin_system.plugin_catalog import PluginCatalog
@@ -806,7 +807,7 @@ def display_preview_generator():
     # the DISPLAY service a browser is actually watching — it only pays for
     # viewer-rate PNG snapshot encodes while this stays fresh
     # (see src/common/snapshot_policy.py).
-    viewer_marker_path = "/tmp/led_matrix_preview_viewer"  # nosec B108 - fixed path matches display_manager
+    viewer_marker_path = shared_tmp_path("led_matrix_preview_viewer")  # fixed path matches display_manager
     last_modified = None
     # While there is a snapshot, its mtime is checked every
     # VIEWER_POLL_INTERVAL, so a new frame goes out soon after it lands
@@ -1104,4 +1105,8 @@ if __name__ == '__main__':
     # long-lived /api/v3/stream/* SSE connections don't starve other requests.
     # Debug mode is off by default; opt in with FLASK_DEBUG=1 in the environment.
     _debug = os.environ.get('FLASK_DEBUG', '0') == '1'
-    app.run(host='0.0.0.0', port=5000, debug=_debug, threaded=True)  # nosec B104 - intentional; local network device
+    # Overridable so multiple LEDMatrix instances (one per remote_esp32
+    # device) can run on one machine without port collisions -- each
+    # instance directory sets its own LEDMATRIX_WEB_PORT.
+    _port = int(os.environ.get('LEDMATRIX_WEB_PORT', '5000'))
+    app.run(host='0.0.0.0', port=_port, debug=_debug, threaded=True)  # nosec B104 - intentional; local network device
