@@ -55,11 +55,24 @@ def _terminate(pid: int, timeout: float = 5.0) -> None:
         proc.kill()
 
 
+def _pythonw() -> str:
+    """The windowless interpreter next to sys.executable, so a background
+    display/web process never pops up a console window. Falls back to
+    sys.executable itself if this interpreter doesn't ship one."""
+    candidate = str(Path(sys.executable).with_name('pythonw.exe'))
+    return candidate if os.path.exists(candidate) else sys.executable
+
+
 def _spawn(args, pid_file: Path, log_file: Path) -> int:
     PID_DIR.mkdir(parents=True, exist_ok=True)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     log_fh = open(log_file, 'a', encoding='utf-8')
-    creationflags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
+    # DETACHED_PROCESS: no console inherited from this process. CREATE_NO_WINDOW:
+    # belt-and-suspenders against a new console window appearing anyway.
+    # Combined with launching pythonw.exe (below) instead of python.exe,
+    # nothing should ever flash a window on screen.
+    creationflags = (subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
+                     | subprocess.CREATE_NO_WINDOW)
     proc = subprocess.Popen(
         args, cwd=str(PROJECT_ROOT), stdout=log_fh, stderr=subprocess.STDOUT,
         stdin=subprocess.DEVNULL, creationflags=creationflags, close_fds=True,
@@ -78,7 +91,7 @@ def display_status() -> dict:
 def start_display() -> dict:
     if display_status()['active']:
         return {'active': True, 'started': False, 'message': 'Already running'}
-    pid = _spawn([sys.executable, 'run.py', '-e'], DISPLAY_PID_FILE, LOG_DIR / 'display.log')
+    pid = _spawn([_pythonw(), 'run.py', '-e'], DISPLAY_PID_FILE, LOG_DIR / 'display.log')
     return {'active': True, 'started': True, 'pid': pid, 'message': 'Display started'}
 
 
@@ -102,7 +115,7 @@ def restart_display() -> dict:
 def start_web() -> dict:
     if _is_running(_read_pid(WEB_PID_FILE)):
         return {'active': True, 'started': False, 'message': 'Already running'}
-    pid = _spawn([sys.executable, 'web_interface/app.py'], WEB_PID_FILE, LOG_DIR / 'web.log')
+    pid = _spawn([_pythonw(), 'web_interface/app.py'], WEB_PID_FILE, LOG_DIR / 'web.log')
     return {'active': True, 'started': True, 'pid': pid, 'message': 'Web service started'}
 
 
@@ -119,11 +132,12 @@ def restart_web_detached() -> None:
         "time.sleep(1.0)\n"
         "c._terminate(%d)\n"
         "c.WEB_PID_FILE.unlink(missing_ok=True)\n"
-        "c._spawn([sys.executable, 'web_interface/app.py'], c.WEB_PID_FILE, c.LOG_DIR / 'web.log')\n"
+        "c._spawn([c._pythonw(), 'web_interface/app.py'], c.WEB_PID_FILE, c.LOG_DIR / 'web.log')\n"
     ) % (str(PROJECT_ROOT).replace('\\', '\\\\'), my_pid)
-    creationflags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
+    creationflags = (subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
+                     | subprocess.CREATE_NO_WINDOW)
     subprocess.Popen(
-        [sys.executable, '-c', script], cwd=str(PROJECT_ROOT),
+        [_pythonw(), '-c', script], cwd=str(PROJECT_ROOT),
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         creationflags=creationflags, close_fds=True,
     )
