@@ -14,6 +14,7 @@ display is up, can work.
 
 from __future__ import annotations
 
+import os
 import socket
 import threading
 import time
@@ -38,6 +39,7 @@ from src.ipc.contract import (
     decode_message,
     encode_message,
     parse_args,
+    windows_port_file_path,
     socket_supported,
 )
 
@@ -113,12 +115,15 @@ def request(cmd: str, args: Optional[Mapping[str, Any]] = None, *,
 
     if not socket_supported():
         raise ControlError('unsupported', 'no Unix sockets on this platform')
-    candidates: List[str] = list(paths) if paths is not None else client_socket_paths()
-    if not candidates:
-        raise ControlError('disabled', 'the control socket is turned off')
 
     deadline = time.monotonic() + timeout
-    sock = _connect(candidates, deadline)
+    if os.name == 'nt':
+        sock = _connect_windows(deadline)
+    else:
+        candidates: List[str] = list(paths) if paths is not None else client_socket_paths()
+        if not candidates:
+            raise ControlError('disabled', 'the control socket is turned off')
+        sock = _connect(candidates, deadline)
     try:
         response = _exchange(sock, payload, deadline)
     finally:
@@ -176,6 +181,36 @@ def _connect(paths: Sequence[str], deadline: float) -> socket.socket:
             sock.close()
             last = ControlError('refused', f'{path}: {e}')
     raise last
+
+
+def _connect_windows(deadline: float) -> socket.socket:
+    """Windows counterpart of :func:`_connect`: read the port the display
+    published (see ``ControlServer._bind_windows``) and connect over
+    loopback TCP instead of a Unix socket path."""
+    port_file = windows_port_file_path()
+    try:
+        with open(port_file, 'r', encoding='ascii') as f:
+            port = int(f.read().strip())
+    except (FileNotFoundError, ValueError):
+        raise ControlError('no_socket', 'the display is not serving the control socket') from None
+
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        sock.settimeout(_remaining(deadline))
+        sock.connect(('127.0.0.1', port))
+        return sock
+    except ConnectionRefusedError:
+        sock.close()
+        raise ControlError('refused', f'nothing is listening on 127.0.0.1:{port}') from None
+    except BlockingIOError:
+        sock.close()
+        raise ControlError('busy', 'the display is not accepting connections') from None
+    except socket.timeout:
+        sock.close()
+        raise ControlError('timeout', 'connect timed out') from None
+    except OSError as e:
+        sock.close()
+        raise ControlError('refused', f'127.0.0.1:{port}: {e}') from None
 
 
 def _exchange(sock: socket.socket, payload: bytes, deadline: float) -> Response:
@@ -478,13 +513,17 @@ class StateSubscription:
         """Subscribe, then read events until the connection ends. Raises ControlError."""
         if not socket_supported():
             raise ControlError('unsupported', 'no Unix sockets on this platform')
-        candidates = list(self._paths) if self._paths is not None else client_socket_paths()
-        if not candidates:
-            raise ControlError('disabled', 'the control socket is turned off')
         request_id = str(uuid.uuid4())
         payload = encode_message(Request(id=request_id, cmd=Command.STATE_SUBSCRIBE,
                                          args={}).to_dict())
-        sock = _connect(candidates, time.monotonic() + self._connect_timeout)
+        deadline = time.monotonic() + self._connect_timeout
+        if os.name == 'nt':
+            sock = _connect_windows(deadline)
+        else:
+            candidates = list(self._paths) if self._paths is not None else client_socket_paths()
+            if not candidates:
+                raise ControlError('disabled', 'the control socket is turned off')
+            sock = _connect(candidates, deadline)
         self._sock = sock
         try:
             sock.settimeout(self._connect_timeout)

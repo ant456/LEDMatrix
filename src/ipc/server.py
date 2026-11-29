@@ -100,6 +100,7 @@ from src.ipc.contract import (
     parse_args,
     socket_disabled,
     socket_supported,
+    windows_port_file_path,
 )
 
 logger = logging.getLogger(__name__)
@@ -601,6 +602,7 @@ class ControlServer:
         self._check_peer = check_peer
         self._sock: Optional[socket.socket] = None
         self._identity: Optional[tuple] = None   # (st_dev, st_ino) of our socket file
+        self._win_port: Optional[int] = None     # bound TCP port, Windows only
         self._thread: Optional[threading.Thread] = None
         self._stopping = threading.Event()
         self._own_uid = os.geteuid() if hasattr(os, 'geteuid') else -1
@@ -622,14 +624,14 @@ class ControlServer:
         Never raises: without the socket the display runs, but the web
         interface cannot send it commands.
         """
-        if not socket_supported():
-            logger.debug("Control socket not started: no Unix sockets on this platform")
-            return False
         try:
-            self._prepare_directory()
-            if not self._clear_stale_socket():
-                return False
-            self._bind()
+            if os.name == 'nt':
+                self._bind_windows()
+            else:
+                self._prepare_directory()
+                if not self._clear_stale_socket():
+                    return False
+                self._bind()
         except OSError as e:
             logger.warning("Control socket not started at %s (%s); the web interface "
                            "cannot send this display commands", self.path, e)
@@ -639,9 +641,13 @@ class ControlServer:
         self._thread = threading.Thread(target=self._accept_loop, name='ledmatrix-ipc',
                                         daemon=True)
         self._thread.start()
-        logger.info("Control socket listening at %s (mode %o, group %s)",
-                    self.path, self.socket_mode,
-                    self._group if self._group is not None else 'none')
+        if os.name == 'nt':
+            logger.info("Control socket listening on 127.0.0.1:%d (Windows TCP; no peer "
+                        "credential check is possible there)", self._win_port)
+        else:
+            logger.info("Control socket listening at %s (mode %o, group %s)",
+                        self.path, self.socket_mode,
+                        self._group if self._group is not None else 'none')
         return True
 
     def close(self) -> None:
@@ -654,6 +660,15 @@ class ControlServer:
         if thread is not None and thread is not threading.current_thread():
             thread.join(timeout=2.0)
         self._thread = None
+        if self._win_port is not None:
+            try:
+                port_file = windows_port_file_path()
+                with open(port_file, 'r', encoding='ascii') as f:
+                    if f.read().strip() == str(self._win_port):
+                        os.unlink(port_file)
+            except OSError:
+                pass
+            self._win_port = None
         if self._identity is not None:
             try:
                 st = os.lstat(self.path)
@@ -662,6 +677,28 @@ class ControlServer:
             except OSError:
                 pass
             self._identity = None
+
+    def _bind_windows(self) -> None:
+        """Bind a loopback TCP socket and publish its port (see contract.py).
+
+        No stale-socket cleanup needed the way the Unix path does: binding
+        port 0 always gets a fresh free port from the OS, so there is never
+        a leftover file to fight over -- only a port-number file a client
+        reads to find us, which a dead display's stale copy just makes a
+        client's connect() fail (handled the same as "nothing listening").
+        """
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self._sock = sock
+        try:
+            sock.bind(('127.0.0.1', 0))
+            self._win_port = sock.getsockname()[1]
+            sock.listen(_LISTEN_BACKLOG)
+            sock.settimeout(_ACCEPT_POLL_SECONDS)
+            with open(windows_port_file_path(), 'w', encoding='ascii') as f:
+                f.write(str(self._win_port))
+        except BaseException:
+            self._win_port = None
+            raise
 
     def _close_socket(self) -> None:
         sock, self._sock = self._sock, None

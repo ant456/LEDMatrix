@@ -92,9 +92,27 @@ DISABLED_VALUES = frozenset({'off', '0', 'false', 'no', 'none', 'disabled'})
 
 
 def socket_supported() -> bool:
-    """Whether this platform has Unix sockets at all (Windows Python does not)."""
-    import socket
-    return os.name == 'posix' and hasattr(socket, 'AF_UNIX')
+    """Whether this platform can serve the control channel at all.
+
+    True everywhere: POSIX uses a Unix domain socket (see
+    ``DEFAULT_SOCKET_PATH``/``dev_socket_path``); Windows, which has no
+    ``AF_UNIX``, uses a loopback TCP socket instead (see
+    ``windows_port_file_path``) -- same wire protocol, just a different
+    local transport. Trust model on Windows is weaker (no peer-credential
+    check is possible, so any local process can connect -- acceptable for
+    a single-user machine, not for a shared one).
+    """
+    return True
+
+
+def windows_port_file_path() -> str:
+    """Where the Windows control server publishes the TCP port it bound.
+
+    No per-uid directory (os.getuid() doesn't exist on Windows) -- fine for
+    the single-user machines this runs on. The display writes its bound
+    port here; the web interface reads it to find the socket.
+    """
+    return os.path.join(tempfile.gettempdir(), 'ledmatrix-control.port')
 
 
 def socket_disabled(environ: Optional[Mapping[str, str]] = None) -> bool:
