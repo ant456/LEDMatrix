@@ -221,11 +221,32 @@ def get_hardware_status():
     except Exception:
         logger.error("Unexpected error reading hardware status", exc_info=True)
         return jsonify({"status": "error", "message": "Unable to read hardware status"}), 500
+def _read_windows_log_tail(path, max_lines=100):
+    """Last max_lines of a Windows file-log (see run.py / web_interface/app.py's
+    log_file= setup), or '' if it doesn't exist yet."""
+    try:
+        with open(path, 'r', encoding='utf-8', errors='replace') as f:
+            lines = f.readlines()
+        return ''.join(lines[-max_lines:])
+    except FileNotFoundError:
+        return ''
+
+
 @api_v3.route('/logs', methods=['GET'])
 def get_logs():
-    """Get system logs from journalctl"""
+    """Get system logs from journalctl, or (no journalctl, e.g. Windows) from
+    the file logs run.py / web_interface/app.py write in that case."""
     try:
         if not _JOURNALCTL:
+            if os.name == 'nt':
+                log_dir = os.path.join(os.getcwd(), 'data', 'logs')
+                display_log = _read_windows_log_tail(os.path.join(log_dir, 'display.log'))
+                web_log = _read_windows_log_tail(os.path.join(log_dir, 'web.log'))
+                combined = (
+                    f"--- display.log (last 100 lines) ---\n{display_log or '(no log yet)'}\n\n"
+                    f"--- web.log (last 100 lines) ---\n{web_log or '(no log yet)'}"
+                )
+                return jsonify({'status': 'success', 'data': {'logs': combined}})
             return jsonify({'status': 'error', 'message': 'journalctl not found on this system'}), 503
         # Get recent logs from journalctl
         _cmd = ([_SUDO, _JOURNALCTL] if _SUDO else [_JOURNALCTL]) + [

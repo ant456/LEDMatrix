@@ -3,6 +3,7 @@ from jinja2 import TemplateNotFound
 from html.parser import HTMLParser
 import json
 import logging
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -465,7 +466,8 @@ def _load_overview_partial():
         main_config = pages_v3.config_manager.load_config()
         # This would be populated with real system stats via SSE
         return render_template('v3/partials/overview.html',
-                             main_config=main_config)
+                             main_config=main_config,
+                             is_windows=(os.name == 'nt'))
 
 def _load_general_partial():
     """Load general settings partial"""

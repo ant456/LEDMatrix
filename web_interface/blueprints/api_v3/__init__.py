@@ -252,7 +252,19 @@ def _get_display_service_status():
 
     active/returncode only: this goes back in API responses, and systemctl's
     output (or an exception's text) is logged rather than returned.
+
+    No systemd on Windows (there is no "service" to ask), so there
+    "active" means something slightly different but more directly useful:
+    the display process actually answers on the control socket right now
+    (see src/ipc/, ported to a loopback TCP socket on Windows).
     """
+    if os.name == 'nt':
+        try:
+            from src.ipc.client import ControlError, request as ipc_request
+            ipc_request('hello', timeout=1.0)
+            return {'active': True, 'returncode': 0}
+        except Exception:
+            return {'active': False, 'returncode': -1}
     try:
         result = subprocess.run(
             ['systemctl', 'is-active', 'ledmatrix'],

@@ -59,7 +59,17 @@ from src.logging_config import setup_logging
 
 log_level = logging.DEBUG if debug_mode else logging.INFO
 format_type = 'readable'  # Use 'json' for structured logging in production
-setup_logging(level=log_level, format_type=format_type, include_location=debug_mode)
+# No systemd/journald on Windows to capture stdout persistently -- write a
+# file instead, so "what is erroring on this device" is answerable the same
+# way the web UI's Logs page answers it on Linux (see get_logs() in
+# web_interface/blueprints/api_v3/misc.py, which reads this same path).
+_win_log_file = None
+if os.name == 'nt':
+    _log_dir = os.path.join(project_dir, 'data', 'logs')
+    os.makedirs(_log_dir, exist_ok=True)
+    _win_log_file = os.path.join(_log_dir, 'display.log')
+setup_logging(level=log_level, format_type=format_type, include_location=debug_mode,
+             log_file=_win_log_file)
 
 # Now import the display controller
 from src.display_controller import main

@@ -22,9 +22,14 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 # priority too (`journalctl -p err -u ledmatrix-web`). LEDMATRIX_DEBUG=true
 # turns on DEBUG, which includes the routine per-request lines.
 from src.logging_config import setup_logging
+_win_log_file = None
+if os.name == 'nt':
+    _log_dir = os.path.join(str(Path(__file__).parent.parent), 'data', 'logs')
+    os.makedirs(_log_dir, exist_ok=True)
+    _win_log_file = os.path.join(_log_dir, 'web.log')
 setup_logging(format_type=(
     'json' if os.environ.get('LEDMATRIX_JSON_LOGGING', 'false').lower() == 'true'
-    else 'readable'))
+    else 'readable'), log_file=_win_log_file)
 logging.getLogger('werkzeug').setLevel(logging.WARNING)  # request_logging covers requests
 logging.getLogger('urllib3').setLevel(logging.WARNING)
 

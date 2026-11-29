@@ -643,6 +643,28 @@ def execute_system_action():
         action = data['action']
         mode = data.get('mode')  # For on-demand modes
 
+        # Windows: no systemd, so these map to direct process control
+        # instead (web_interface/windows_process_control.py). reboot_system/
+        # shutdown_system affect the whole PC, not just the display -- the
+        # Overview tab already hides those buttons on Windows, and the
+        # backend refuses them too in case this route is called directly.
+        if os.name == 'nt' and not mode:
+            from web_interface import windows_process_control as _wpc
+            if action == 'start_display':
+                return jsonify({'status': 'success', **_wpc.start_display()})
+            if action == 'stop_display':
+                return jsonify({'status': 'success', **_wpc.stop_display()})
+            if action == 'restart_display_service':
+                return jsonify({'status': 'success', **_wpc.restart_display()})
+            if action == 'restart_web_service':
+                _wpc.restart_web_detached()
+                return jsonify({'status': 'success', 'message': 'Web service restarting...'})
+            if action in ('reboot_system', 'shutdown_system'):
+                return jsonify({
+                    'status': 'error',
+                    'message': f'{action} is not supported on Windows from this UI.',
+                }), 501
+
         # Map actions to subprocess calls (similar to original implementation)
         if action == 'start_display':
             if mode:
