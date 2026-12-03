@@ -664,12 +664,16 @@
         // Array[3] with x-widget color-picker → R/G/B row
         if ((propType === 'array' || xWidget === 'color-picker') &&
             (schema.minItems === 3 || schema.maxItems === 3 || xWidget === 'color-picker')) {
-            // A brand-new row (no value yet, no schema default) must still start as a valid
-            // 3-int array -- '' for each channel produces an empty aggregate ("" + "," + "" = ",,")
-            // that fails the minItems:3 validation on save unless the user happens to touch every
-            // field first. White is a safe, always-valid placeholder regardless of which plugin
-            // owns this field.
-            const parts  = currentVal ? String(currentVal).split(',').map(s => s.trim()) : ['255', '255', '255'];
+            // A brand-new row must still start as a valid 3-int array -- '' for each channel
+            // produces an empty aggregate ("" + "," + "" = ",,") that fails the minItems:3
+            // validation on save unless the user happens to touch every field first. This can
+            // arrive two ways: currentVal itself null/undefined (no value, no schema default),
+            // or currentVal already an empty array ([] is truthy, so String([]) -> "" ->
+            // "".split(',') -> [''], still three blanks after destructuring below) -- handle
+            // both by falling back to white, a safe always-valid placeholder, whenever fewer
+            // than 3 non-empty parts come out.
+            let parts = currentVal ? String(currentVal).split(',').map(s => s.trim()) : [];
+            if (parts.filter(p => p !== '').length < 3) parts = ['255', '255', '255'];
             const rVal   = parts[0] || '';
             const gVal   = parts[1] || '';
             const bVal   = parts[2] || '';
