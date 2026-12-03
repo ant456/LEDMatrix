@@ -908,12 +908,22 @@
                                                 {% set prop_val = item.get(prop_name) %}
                                                 {% set prop_default = prop_schema.get('default') %}
                                                 {% set final_val = prop_val if prop_val is not none else prop_default %}
+                                                {# A 3-int colour array (minItems/maxItems 3, or x-widget colour-picker)
+                                                   with no stored value and no schema default must still start valid --
+                                                   e.g. news-arcade's own schema-level default feed has name/url but
+                                                   no colour at all, so final_val is None here and the empty-string
+                                                   fallback below serialized to an empty array, failing minItems: 3
+                                                   on the very first save of an untouched default row. Mirrors the
+                                                   same fallback in array-table.js's two JS-side paths. #}
+                                                {% set is_color_array = prop_schema.get('type') == 'array' and
+                                                    (prop_schema.get('minItems') == 3 or prop_schema.get('maxItems') == 3
+                                                     or prop_schema.get('x-widget') == 'color-picker') %}
                                                 <input type="hidden"
                                                        name="{{ full_key }}.{{ item_index }}.{{ prop_name }}"
                                                        data-nested-prop="{{ prop_name }}"
                                                        data-prop-type="{{ prop_schema.get('type', 'string') }}"
                                                        data-prop-schema='{{ prop_schema|tojson }}'
-                                                       value="{{ final_val if final_val is not none else '' }}">
+                                                       value="{{ final_val if final_val is not none else ('255,255,255' if is_color_array else '') }}">
                                             {% endif %}
                                         {% endfor %}
                                     </td>
