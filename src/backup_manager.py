@@ -25,6 +25,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from src.instance_paths import override_config_dir
+
 logger = logging.getLogger(__name__)
 
 SCHEMA_VERSION = 1
@@ -178,10 +180,22 @@ def _build_manifest(contents: List[str]) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+def _live_path(project_root: Path, rel: Path) -> Path:
+    """Where ``rel`` (a project-relative path such as config/config.json) really lives for this process.
+
+    Normally ``project_root / rel``. When LEDMATRIX_CONFIG_PATH points this process at its own config (one shared
+    checkout serving several devices, see src/instance_paths.py), files under config/ live beside that config.
+    """
+    override_dir = override_config_dir()
+    if override_dir is not None and rel.parts[:1] == ("config",):
+        return override_dir.joinpath(*rel.parts[1:])
+    return project_root / rel
+
+
 def _read_config(project_root: Path) -> Dict[str, Any]:
     """config/config.json as a dict; empty when missing or unreadable."""
     try:
-        with (project_root / _CONFIG_REL).open("r", encoding="utf-8") as f:
+        with _live_path(project_root, _CONFIG_REL).open("r", encoding="utf-8") as f:
             config = json.load(f)
     except (OSError, json.JSONDecodeError):
         return {}
@@ -326,8 +340,8 @@ def create_backup(
     try:
         with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             for section, rel, _flag in _SINGLE_FILE_SECTIONS:
-                if (project_root / rel).exists():
-                    zf.write(project_root / rel, rel.as_posix())
+                if _live_path(project_root, rel).exists():
+                    zf.write(_live_path(project_root, rel), rel.as_posix())
                     contents.append(section)
 
             # User-uploaded fonts.
@@ -388,7 +402,7 @@ def preview_backup_contents(project_root: Path) -> Dict[str, Any]:
     """Return a summary of what ``create_backup`` would include."""
     project_root = Path(project_root).resolve()
     preview: Dict[str, Any] = {
-        f"has_{section}": (project_root / rel).exists()
+        f"has_{section}": _live_path(project_root, rel).exists()
         for section, rel, _flag in _SINGLE_FILE_SECTIONS
     }
     preview.update({
@@ -626,7 +640,7 @@ def restore_backup(
                 result.skipped.append(section)
                 continue
             try:
-                _copy_file(tmp_dir / rel, project_root / rel,
+                _copy_file(tmp_dir / rel, _live_path(project_root, rel),
                            new_mode=_PRIVATE_FILE_MODE if rel in _PRIVATE_SECTION_RELS else None)
                 result.restored.append(section)
             except OSError as e:

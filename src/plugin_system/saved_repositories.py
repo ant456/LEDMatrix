@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 from typing import List, Dict, Optional, cast
 
+from src.instance_paths import override_config_dir
 from src.logging_config import get_logger
 from src.plugin_system.repo_urls import normalize_repo_url
 
@@ -16,13 +17,19 @@ from src.plugin_system.repo_urls import normalize_repo_url
 class SavedRepositoriesManager:
     """Manages saved GitHub repository URLs."""
     
-    def __init__(self, config_path: str = "config/saved_repositories.json"):
+    def __init__(self, config_path: Optional[str] = None):
         """
         Initialize the saved repositories manager.
         
         Args:
-            config_path: Path to JSON file storing saved repositories
+            config_path: Path to JSON file storing saved repositories. Defaults to
+                ``config/saved_repositories.json``, or -- when LEDMATRIX_CONFIG_PATH points this
+                process at its own config -- the file of that name beside it.
         """
+        if config_path is None:
+            override_dir = override_config_dir()
+            config_path = (str(override_dir / "saved_repositories.json") if override_dir
+                           else "config/saved_repositories.json")
         self.config_path = Path(config_path)
         self.logger = get_logger(__name__)
         self.repositories = self._load_repositories()

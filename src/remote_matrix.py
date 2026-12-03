@@ -7,13 +7,22 @@ Selected via ``display.hardware.backend = "remote_esp32"`` in config.json;
 see ``DisplayManager._setup_matrix`` in src/display_manager.py for the seam
 this plugs into.
 
-Wire format: one binary WebSocket message per frame, raw RGB565 pixels (2
-bytes/pixel, little-endian within each pixel -- the ESP32's native byte
-order, matching the firmware's own "RGB565 little-endian, like .raw565"
-convention), row-major, exactly ``width*height*2`` bytes. No header: the
-ESP32 side always expects exactly that many bytes for its fixed-size
-framebuffer. Brightness is baked into the pixel values here, since the
-firmware does not (yet) honor a separate brightness channel.
+Wire format: one binary WebSocket message per frame, raw RGB888 pixels (3
+bytes/pixel, row-major, no header), exactly ``width*height*3`` bytes. The
+ESP32 side feeds these straight to the HUB75 library's own
+``drawPixelRGB888()`` (``Display::showRGB888()`` in display.h), which keeps
+its full per-channel PWM precision instead of first rounding down to 16
+bits the way an on-panel RGB565 framebuffer would -- this is what avoids
+visible banding on smooth gradients (e.g. sky-weather's sky backdrop).
+Brightness is baked into the pixel values here, since the firmware does
+not (yet) honor a separate brightness channel.
+
+(Earlier revision of this module sent RGB565 and dithered on the PC side
+to hide the resulting banding -- spatial dithering on a 128x32 panel this
+high-contrast was visibly worse than just sending full precision and
+letting the panel's own temporal PWM handle it, the way real rgbmatrix
+hardware always did. RGB888 is 1.5x the bytes (12288 vs 8192 for 128x32)
+but still trivial bandwidth at typical frame rates, LAN or relay.)
 
 Two connection modes, chosen by what's in ``display.remote_esp32``:
 * LAN (M1): ``host``/``port``/``path`` -> plain ``ws://host:port/path``,
@@ -47,8 +56,11 @@ DEFAULT_TARGET_FPS = 30
 _RECONNECT_DELAY_S = 2.0
 
 
-def _rgb888_to_rgb565_bytes(image: Image.Image, brightness_pct: int) -> bytes:
-    """Pack a PIL RGB image into raw RGB565 bytes, scaled by brightness."""
+import numpy as np  # already a hard dependency (requirements.txt)
+
+
+def _rgb888_bytes(image: Image.Image, brightness_pct: int) -> bytes:
+    """Pack a PIL RGB image into raw RGB888 bytes, scaled by brightness."""
     if image.mode != "RGB":
         image = image.convert("RGB")
     if brightness_pct < 100:
@@ -57,13 +69,7 @@ def _rgb888_to_rgb565_bytes(image: Image.Image, brightness_pct: int) -> bytes:
         scale = max(0, min(100, brightness_pct)) / 100.0
         image = Image.eval(image, lambda v: int(v * scale))
 
-    import numpy as np  # already a hard dependency (requirements.txt)
-    arr = np.asarray(image, dtype=np.uint16)
-    r = (arr[:, :, 0] >> 3) << 11
-    g = (arr[:, :, 1] >> 2) << 5
-    b = arr[:, :, 2] >> 3
-    packed = (r | g | b).astype("<u2")  # little-endian u16 per pixel (ESP32 native)
-    return packed.tobytes()
+    return np.asarray(image, dtype=np.uint8).tobytes()  # row-major, 3 bytes/pixel, no header
 
 
 class _RemoteCanvas:
@@ -92,7 +98,7 @@ class RemoteEspMatrix:
         parallel = int(hardware_config.get("parallel", 1))
         self.width = cols * chain_length
         self.height = rows * parallel
-        self._frame_bytes = self.width * self.height * 2
+        self._frame_bytes = self.width * self.height * 3  # RGB888, 3 bytes/pixel
 
         self._brightness = int(hardware_config.get("brightness", 100))
         self._target_fps = float(remote_config.get("target_fps", DEFAULT_TARGET_FPS))
@@ -177,7 +183,7 @@ class RemoteEspMatrix:
     def _enqueue_frame(self, image: Image.Image) -> None:
         if image.size != (self.width, self.height):
             image = image.resize((self.width, self.height))
-        payload = _rgb888_to_rgb565_bytes(image, self._brightness)
+        payload = _rgb888_bytes(image, self._brightness)
         try:
             self._queue.get_nowait()  # drop any stale unsent frame
         except queue.Empty:

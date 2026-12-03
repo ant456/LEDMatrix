@@ -42,6 +42,7 @@ from src.common.bdf_font import load_bdf_face, read_bdf_native_size
 from src.common.font_layout import load_truetype, resolve_asset_path
 from typing import Dict, Tuple, Optional, Union, Any
 from src.deprecation import deprecated
+from src.instance_paths import override_config_dir
 
 logger = logging.getLogger(__name__)
 
@@ -109,7 +110,11 @@ class FontManager:
         # Under the install root's config/ (which always exists), not the
         # cwd: the file itself may not exist yet, and resolve_asset_path
         # hands back a missing path unchanged.
-        self.font_overrides_file = os.path.join(resolve_asset_path("config"), "font_overrides.json")
+        # ...or beside this instance's own config.json when LEDMATRIX_CONFIG_PATH is set (one shared checkout
+        # serving several devices, see src/instance_paths.py): styling overrides are per device.
+        _cfg_dir = override_config_dir()
+        self.font_overrides_file = os.path.join(
+            str(_cfg_dir) if _cfg_dir else resolve_asset_path("config"), "font_overrides.json")
         self.font_overrides: Dict[str, Dict[str, Any]] = {}
 
         # Bumped whenever cached font objects are invalidated, so holders of

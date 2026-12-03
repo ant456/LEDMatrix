@@ -46,6 +46,7 @@ from src.common.permission_utils import (
     get_config_dir_mode
 )
 from src.deprecation import deprecated
+from src.instance_paths import config_path_override
 
 
 def _private_copy(config: Dict[str, Any]) -> Dict[str, Any]:
@@ -85,9 +86,19 @@ class ConfigManager:
     for plugin configuration persistence and secret-field masking.
     """
     def __init__(self, config_path: Optional[str] = None, secrets_path: Optional[str] = None) -> None:
-        # Use current working directory as base
-        self.config_path: str = config_path or "config/config.json"
-        self.secrets_path: str = secrets_path or "config/config_secrets.json"
+        # Use current working directory as base, unless LEDMATRIX_CONFIG_PATH points this process at its own
+        # config (one shared checkout serving several devices; see src/instance_paths.py). The override only
+        # applies when the caller didn't pass a path, so tests and tools that name a file explicitly are unaffected.
+        override = config_path_override() if config_path is None else None
+        self.config_path: str = config_path or override or "config/config.json"
+        if secrets_path:
+            self.secrets_path: str = secrets_path
+        elif override:
+            # config_secrets.json sits beside the overriding config.json, not in the shared project's config/.
+            self.secrets_path = os.path.join(os.path.dirname(override), "config_secrets.json")
+        else:
+            self.secrets_path = "config/config_secrets.json"
+        # The template is code (the defaults every config is migrated against), so it stays shared.
         self.template_path: str = "config/config.template.json"
         self.config: Dict[str, Any] = {}
         # (mtime_ns, size) signature of (config, secrets, template) at the

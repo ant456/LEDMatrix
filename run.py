@@ -65,7 +65,8 @@ format_type = 'readable'  # Use 'json' for structured logging in production
 # web_interface/blueprints/api_v3/misc.py, which reads this same path).
 _win_log_file = None
 if os.name == 'nt':
-    _log_dir = os.path.join(project_dir, 'data', 'logs')
+    from src.instance_paths import data_dir  # LEDMATRIX_DATA_DIR: per-instance logs when one checkout serves several devices
+    _log_dir = os.path.join(str(data_dir(project_dir)), 'logs')
     os.makedirs(_log_dir, exist_ok=True)
     _win_log_file = os.path.join(_log_dir, 'display.log')
 setup_logging(level=log_level, format_type=format_type, include_location=debug_mode,

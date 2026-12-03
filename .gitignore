@@ -87,3 +87,7 @@ assets/stocks/crypto_icons/
 # the logo rule above: a checkout that is always dirty is a checkout nobody reads.
 data/*
 !data/.gitkeep
+
+# Per-device instances provisioned by the Fleet Manager (config, plugins, cache, logs): local state, one folder
+# per gift device, sharing this checkout and its virtualenv. See src/instance_paths.py.
+instances/

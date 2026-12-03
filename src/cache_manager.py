@@ -236,6 +236,20 @@ class CacheManager:
 
     def _get_writable_cache_dir(self) -> Optional[str]:
         """Tries to find or create a writable cache directory, preferring a system path when available."""
+        # Attempt 0: explicit per-instance directory. Lets several LEDMatrix instances share one checkout (one per
+        # remote_esp32 device) while each keeps its own cache instead of all sharing /var/cache/ledmatrix -- which
+        # on Windows is \var\cache\ledmatrix on the current drive.
+        override = os.environ.get('LEDMATRIX_CACHE_DIR')
+        if override:
+            try:
+                os.makedirs(override, exist_ok=True)
+                if os.access(override, os.W_OK):
+                    self.logger.info(f"Using LEDMATRIX_CACHE_DIR cache directory: {override}")
+                    return override
+                self.logger.warning(f"LEDMATRIX_CACHE_DIR is not writable: {override}")
+            except OSError as e:
+                self.logger.warning(f"Could not use LEDMATRIX_CACHE_DIR {override}: {e}")
+
         # Attempt 1: System-wide persistent cache directory (preferred for services)
         try:
             system_cache_dir = '/var/cache/ledmatrix'

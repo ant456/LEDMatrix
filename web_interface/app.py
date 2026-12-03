@@ -22,9 +22,11 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 # priority too (`journalctl -p err -u ledmatrix-web`). LEDMATRIX_DEBUG=true
 # turns on DEBUG, which includes the routine per-request lines.
 from src.logging_config import setup_logging
+from src.instance_paths import data_dir as _instance_data_dir
 _win_log_file = None
 if os.name == 'nt':
-    _log_dir = os.path.join(str(Path(__file__).parent.parent), 'data', 'logs')
+    from src.instance_paths import data_dir as _data_dir  # LEDMATRIX_DATA_DIR: per-instance logs/history
+    _log_dir = os.path.join(str(_data_dir(Path(__file__).parent.parent)), 'logs')
     os.makedirs(_log_dir, exist_ok=True)
     _win_log_file = os.path.join(_log_dir, 'web.log')
 setup_logging(format_type=(
@@ -192,7 +194,7 @@ operation_queue = PluginOperationQueue(max_history=500)
 
 # Initialize operation history (its file is read on first use, not at startup)
 operation_history = OperationHistory(
-    history_file=str(project_root / "data" / "operation_history.json"),
+    history_file=str(_instance_data_dir(project_root) / "operation_history.json"),
     max_records=1000
 )
 

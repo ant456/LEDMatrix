@@ -239,7 +239,8 @@ def get_logs():
     try:
         if not _JOURNALCTL:
             if os.name == 'nt':
-                log_dir = os.path.join(os.getcwd(), 'data', 'logs')
+                from src.instance_paths import data_dir
+                log_dir = os.path.join(str(data_dir(os.getcwd())), 'logs')
                 display_log = _read_windows_log_tail(os.path.join(log_dir, 'display.log'))
                 web_log = _read_windows_log_tail(os.path.join(log_dir, 'web.log'))
                 combined = (

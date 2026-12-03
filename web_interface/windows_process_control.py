@@ -20,8 +20,15 @@ from pathlib import Path
 from typing import Optional
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-PID_DIR = PROJECT_ROOT / 'data' / 'pids'
-LOG_DIR = PROJECT_ROOT / 'data' / 'logs'
+# Per-instance when LEDMATRIX_DATA_DIR is set (one shared checkout serving several devices, see
+# src/instance_paths.py); otherwise <project>/data as always.
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+from src.instance_paths import data_dir  # noqa: E402
+
+DATA_DIR = data_dir(PROJECT_ROOT)
+PID_DIR = DATA_DIR / 'pids'
+LOG_DIR = DATA_DIR / 'logs'
 DISPLAY_PID_FILE = PID_DIR / 'display.pid'
 WEB_PID_FILE = PID_DIR / 'web.pid'
 

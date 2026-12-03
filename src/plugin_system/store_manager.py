@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 from typing import List, Dict, Optional, Any, Tuple, Set
 
+from src.instance_paths import override_config_dir
 from src.logging_config import get_logger
 from src.common.permission_utils import sudo_remove_directory
 from src.plugin_system.plugin_dirs import (
@@ -107,8 +108,12 @@ class PluginStoreManager(_RegistryMixin, _InstallMixin, _UpdateMixin):
         if uninstalled_registry_path is not None:
             self._uninstalled_registry_path = Path(uninstalled_registry_path)
         else:
+            # Beside this instance's own config.json when LEDMATRIX_CONFIG_PATH is set (each instance has its own
+            # plugin directory, so a shared record would purge one instance's plugins on another's say-so).
+            _override_dir = override_config_dir()
             self._uninstalled_registry_path = (
-                Path(__file__).parent.parent.parent / "config" / "uninstalled_plugins.json"
+                _override_dir / "uninstalled_plugins.json" if _override_dir
+                else Path(__file__).parent.parent.parent / "config" / "uninstalled_plugins.json"
             )
         # Serializes read-modify-write of the registry file so concurrent
         # install/uninstall requests can't lose updates.
