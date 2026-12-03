@@ -883,11 +883,28 @@ def _load_plugin_config_partial(plugin_id):
         # Determine enabled status
         enabled = config.get('enabled', True)
 
+        # A plugin with its own web portal (govee-lights, media-marquee) declares portal_port in its
+        # schema; config already has schema defaults merged in above, so no separate fallback is needed
+        # here the way api_v3/plugins.py's card-grid endpoint needs one. Same active rule: a valid port,
+        # the plugin enabled, and portal_enabled (only some plugins have it) not explicitly off.
+        portal_port = None
+        _raw_portal_port = config.get('portal_port')
+        if not isinstance(_raw_portal_port, bool):
+            try:
+                _candidate = int(_raw_portal_port)
+                if 1 <= _candidate <= 65535:
+                    portal_port = _candidate
+            except (TypeError, ValueError):
+                pass
+        portal_active = bool(portal_port is not None and enabled and config.get('portal_enabled', True))
+
         # Build plugin data for template
         plugin_data = {
             'id': plugin_id,
             'name': plugin_info.get('name', plugin_id),
             'author': plugin_info.get('author', 'Unknown'),
+            'portal_port': portal_port,
+            'portal_active': portal_active,
             'version': plugin_info.get('version', ''),
             'description': plugin_info.get('description', ''),
             'category': plugin_info.get('category', 'General'),

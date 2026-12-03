@@ -1529,6 +1529,14 @@
         
         {# Action Buttons #}
         <div class="flex justify-end space-x-3 mt-6 pt-6 border-t border-gray-200">
+            {% if plugin.portal_active %}
+            <a class="btn bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md"
+               href="http://{{ request.host.split(':')[0] }}:{{ plugin.portal_port }}/"
+               target="_blank" rel="noopener noreferrer"
+               title="This plugin runs its own web portal on port {{ plugin.portal_port }}">
+                <i class="fas fa-external-link-alt mr-2"></i>Open Portal
+            </a>
+            {% endif %}
             <button type="button"
                     onclick="refreshPluginConfig('{{ plugin.id }}')"
                     class="btn bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md">
