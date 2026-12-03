@@ -406,7 +406,18 @@
                 const hidden = document.createElement('input');
                 hidden.type  = 'hidden';
                 hidden.name  = `${fullKey}.${index}.${propName}`;
-                hidden.value = currentVal !== null && currentVal !== undefined ? String(currentVal) : '';
+                // A 3-int color array (minItems/maxItems 3, or x-widget color-picker) with no
+                // stored value and no schema default must still start valid: String(null) -> ''
+                // here is exactly the empty-string value the row editor's own color widget (see
+                // its matching comment above) falls back on white for -- but that widget only
+                // runs if the user opens "advanced properties" for this row. Most never do, so
+                // this hidden input's own initial value is what actually gets submitted, and ''
+                // serializes to an empty array, 0 items, failing minItems: 3 silently on save.
+                const isColorArray = (propType === 'array') &&
+                    (propSchema.minItems === 3 || propSchema.maxItems === 3 || propSchema['x-widget'] === 'color-picker');
+                hidden.value = (currentVal !== null && currentVal !== undefined)
+                    ? String(currentVal)
+                    : (isColorArray ? '255,255,255' : '');
                 hidden.dataset.nestedProp = propName;
                 hidden.dataset.propType   = propType;
                 hidden.dataset.propSchema = JSON.stringify(propSchema);
