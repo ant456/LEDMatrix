@@ -1092,6 +1092,13 @@ function renderInstalledCards(plugins, total) {
         // Escape plugin ID for use in HTML attributes and JavaScript
         const escapedPluginId = window.LEDEscape.attr(plugin.id);
 
+        // Plugins with their own web portal (govee-lights, media-marquee) declare a portal_port; the backend says
+        // whether it is running (portal_active). The link uses the hostname this page was loaded from, so it works
+        // via localhost, a LAN address or a tunnel alike. Integer-checked again here since it ends up in a URL.
+        const portalPort = Number(plugin.portal_port);
+        const portalUrl = (plugin.portal_active && Number.isInteger(portalPort) && portalPort > 0 && portalPort < 65536)
+            ? `http://${window.location.hostname}:${portalPort}/` : '';
+
         return `
         <div class="plugin-card">
             <div class="mb-4">
@@ -1156,6 +1163,14 @@ function renderInstalledCards(plugins, total) {
                         data-action="configure">
                     <i class="fas fa-cog mr-2"></i>Configure
                 </button>
+                ${portalUrl ? `
+                <a class="btn bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-semibold"
+                   style="display: flex; width: 100%; justify-content: center; text-decoration: none;"
+                   href="${window.LEDEscape.attr(portalUrl)}"
+                   target="_blank" rel="noopener noreferrer"
+                   title="This plugin runs its own web portal on port ${portalPort}">
+                    <i class="fas fa-external-link-alt mr-2"></i>Open Portal
+                </a>` : ''}
                 <div style="display: flex; gap: 0.5rem;">
                     <button class="btn ${plugin.update_available ? 'bg-blue-600 hover:bg-blue-700 plugin-update-available' : 'bg-yellow-600 hover:bg-yellow-700'} text-white px-4 py-2 rounded-md text-sm font-semibold"
                             style="flex: 1;"

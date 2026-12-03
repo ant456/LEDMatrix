@@ -42,6 +42,46 @@ def _vegas_participation(plugin_id, plugin_config, manifest):
     return None, 'runtime'
 
 
+def _portal_port(value):
+    """``value`` as a TCP port number, or None when it isn't one.
+
+    A plugin with its own web portal declares ``portal_port`` in its config schema (govee-lights, media-marquee).
+    JSON booleans are ints in Python and a hand-edited config may hold a string, so both are screened here:
+    only a real port reaches the UI, where it becomes part of a link.
+    """
+    if isinstance(value, bool):
+        return None
+    try:
+        port = int(value)
+    except (TypeError, ValueError):
+        return None
+    return port if 1 <= port <= 65535 else None
+
+
+def _portal_for(plugin_id, plugin_config, enabled):
+    """(portal_port, portal_active) for a plugin, by the convention the portal plugins share.
+
+    ``portal_port`` is the port of the plugin's own web portal, or None when it has none. ``portal_active`` is
+    whether that portal is running now: the plugin has a port, is itself enabled, and its ``portal_enabled`` is not
+    off. ``portal_enabled`` only exists for some plugins (media-marquee), so a missing key means on -- which is how
+    govee-lights, whose portal runs whenever the plugin does, gets through.
+
+    A plugin's config section holds only what was saved, not its schema defaults (govee-lights' is just
+    ``{"enabled": true}`` while its portal runs on the default 5020), so each value falls back to the schema's
+    default, as the plugin does itself.
+    """
+    defaults = {}
+    schema_manager = getattr(api_v3, 'schema_manager', None)
+    if schema_manager is not None:
+        try:
+            defaults = schema_manager.generate_default_config(plugin_id, use_cache=True) or {}
+        except Exception:
+            logger.debug("No schema defaults for %s while resolving its portal", plugin_id, exc_info=True)
+    port = _portal_port(plugin_config.get('portal_port', defaults.get('portal_port')))
+    portal_enabled = plugin_config.get('portal_enabled', defaults.get('portal_enabled', True))
+    return port, bool(port is not None and enabled and portal_enabled)
+
+
 @api_v3.route('/plugins/installed', methods=['GET'])
 def get_installed_plugins():
     """Get installed plugins.
@@ -144,6 +184,10 @@ def get_installed_plugins():
         vegas_mode = plugin_config.get('vegas_mode')
         vegas_content_type = None
 
+        # A plugin with its own web portal (separate port, own Flask server). The UI shows an Open Portal
+        # link when portal_active; the rule for "active" lives in _portal_for so the frontend needn't repeat it.
+        portal_port, portal_active = _portal_for(plugin_id, plugin_config, enabled)
+
         # What Vegas does with it: 'scroll', 'pause' or 'exclude', or None
         # when only the plugin's code (run by the display) decides. The Vegas
         # order list badges a None as its configured vegas_mode, else Scroll.
@@ -187,6 +231,8 @@ def get_installed_plugins():
             'vegas_content_type': vegas_content_type,
             'vegas_participation': vegas_participation,
             'vegas_participation_source': vegas_participation_source,
+            'portal_port': portal_port,
+            'portal_active': portal_active,
         }
 
     from concurrent.futures import ThreadPoolExecutor
