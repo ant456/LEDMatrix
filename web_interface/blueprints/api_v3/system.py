@@ -18,6 +18,7 @@ from web_interface import git_index_lock
 from web_interface.cache import get_cached, set_cached
 from web_interface.system_metrics import collect_system_metrics, format_uptime
 import web_interface.blueprints.api_v3 as _pkg
+from web_interface.auth import require_admin
 # Read through the module rather than bound by value: tests patch these
 # as module attributes, and a value binding would not see the patch.
 # Several are also called from helpers that live in __init__, so the
@@ -69,6 +70,7 @@ def get_auto_update_status():
 
 
 @api_v3.route('/system/auto-update/dismiss', methods=['POST'])
+@require_admin
 def dismiss_auto_update_alert():
     """Hide the current automatic-update banner until a new alert replaces it."""
     from web_interface import auto_update
@@ -103,6 +105,7 @@ def get_update_channel():
 
 
 @api_v3.route('/system/update-channel', methods=['POST'])
+@require_admin
 def set_update_channel():
     """Switch between the stable and beta update channels: ``{"channel": "stable"}``.
 
@@ -614,6 +617,7 @@ def _perform_core_update_locked(stash_local_changes=True):
 
 
 @api_v3.route('/system/action', methods=['POST'])
+@require_admin
 def execute_system_action():
     """Execute system actions (start/stop/reboot/etc)"""
     try:

@@ -9,6 +9,7 @@ from web_interface.blueprints.api_v3 import (
     success_response, tempfile,
 )
 import web_interface.blueprints.api_v3 as _pkg
+from web_interface.auth import require_admin
 
 
 @api_v3.route('/plugins/operation/<operation_id>', methods=['GET'])
@@ -65,6 +66,7 @@ def get_operation_history() -> Response:
 
 
 @api_v3.route('/plugins/operation/history', methods=['DELETE'])
+@require_admin
 def clear_operation_history() -> Response:
     """Clear operation history."""
     if not api_v3.operation_history:
@@ -174,6 +176,7 @@ def get_plugin_state():
 
 
 @api_v3.route('/plugins/state/reconcile', methods=['POST'])
+@require_admin
 def reconcile_plugin_state():
     """Reconcile desired state (config + disk) with what is installed and
     what the display reports running."""

@@ -8,6 +8,7 @@ from web_interface.blueprints.api_v3 import (
     jsonify, logger, os, re, request, validate_file_upload,
 )
 from web_interface.cache import delete_cached, get_cached, set_cached
+from web_interface.auth import require_admin
 
 
 def _catalog_response(catalog):
@@ -160,6 +161,7 @@ def get_font_tokens():
     }
     return jsonify({'status': 'success', 'data': {'tokens': tokens}})
 @api_v3.route('/fonts/upload', methods=['POST'])
+@require_admin
 def upload_font():
     """Upload font file"""
     if 'font_file' not in request.files:
@@ -388,6 +390,7 @@ def get_font_preview() -> tuple[Response, int] | Response:
         }
     })
 @api_v3.route('/fonts/<font_family>', methods=['DELETE'])
+@require_admin
 def delete_font(font_family: str) -> tuple[Response, int] | Response:
     """Delete a user-uploaded font file"""
     # Security: Validate font_family to prevent path traversal

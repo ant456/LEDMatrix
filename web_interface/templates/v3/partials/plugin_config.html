@@ -1542,6 +1542,7 @@
                     class="btn bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md">
                 <i class="fas fa-sync-alt mr-2"></i>Refresh
             </button>
+            {% if not guest_cannot_manage_plugins %}
             <button type="button"
                     hx-post="/api/v3/plugins/update?plugin_id={{ plugin.id }}"
                     hx-swap="none"
@@ -1554,6 +1555,7 @@
                     class="btn bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md">
                 <i class="fas fa-trash mr-2"></i>Uninstall
             </button>
+            {% endif %}
             <button type="submit" class="btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center">
                 <span id="save-indicator-{{ plugin.id }}" class="htmx-indicator mr-2">
                     <i class="fas fa-spinner fa-spin"></i>

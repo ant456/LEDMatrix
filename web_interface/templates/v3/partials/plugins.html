@@ -10,12 +10,16 @@
             <button type="button" id="refresh-plugins-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
                 <i class="fas fa-sync-alt mr-2"></i>Refresh Plugins
             </button>
+            {% if not guest_cannot_manage_plugins %}
             <button type="button" id="update-all-plugins-btn" class="btn bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md flex items-center">
                 <i class="fas fa-cloud-download-alt mr-2"></i>Check &amp; Update All
             </button>
+            {% endif %}
+            {% if not guest_view %}
             <button type="button" id="restart-display-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
                 <i class="fas fa-redo mr-2"></i>Restart Display
             </button>
+            {% endif %}
         </div>
     </div>
 
@@ -146,6 +150,7 @@
             
             <div id="plugin-store-content" class="block">
             
+            {% if not guest_view %}
             <!-- GitHub Token Configuration (Combined Warning + Settings) -->
             <div id="github-token-container" class="mb-5">
                 <!-- Warning Banner (shown when no token configured) -->
@@ -245,6 +250,7 @@
                 </div>
                 </div>
             </div>
+            {% endif %}
             <!-- Search Row -->
             <div class="flex gap-3 mb-4">
                 <input type="text" id="plugin-search" placeholder="Search plugins by name, description, or tags..." aria-label="Search the Plugin Store" class="form-control text-sm flex-[3] min-w-0 px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:shadow-md transition-shadow">
@@ -410,15 +416,18 @@
                     <div id="starlark-pagination-bottom" class="flex items-center gap-1"></div>
                 </div>
 
+                {% if not guest_cannot_manage_plugins %}
                 <!-- Upload .star file -->
                 <div class="flex gap-3 mt-6 pt-4 border-t border-gray-200">
                     <button id="starlark-upload-btn" class="btn bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm">
                         <i class="fas fa-upload mr-2"></i>Upload .star File
                     </button>
                 </div>
+                {% endif %}
             </div>
         </div>
 
+        {% if not guest_cannot_manage_plugins %}
         <!-- Install from GitHub URL Section (Separate section, always visible) -->
         <div class="border-t border-gray-200 pt-8 mt-8">
             <div class="flex items-center justify-between mb-5 pb-3 border-b border-gray-200">
@@ -511,6 +520,7 @@
                 </div>
             </div>
         </div>
+        {% endif %}
     </div>
     </div>
 

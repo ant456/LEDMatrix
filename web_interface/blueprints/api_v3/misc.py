@@ -21,6 +21,7 @@ from src import error_aggregator as _errors
 from web_interface import display_preview, display_state
 from web_interface.auth import request_is_authenticated
 import web_interface.blueprints.api_v3 as _pkg
+from web_interface.auth import require_admin
 # Read through the module rather than bound by value: tests patch these
 # as module attributes, and a value binding would not see the patch.
 # Several are also called from helpers that live in __init__, so the
@@ -233,6 +234,7 @@ def _read_windows_log_tail(path, max_lines=100):
 
 
 @api_v3.route('/logs', methods=['GET'])
+@require_admin
 def get_logs():
     """Get system logs from journalctl, or (no journalctl, e.g. Windows) from
     the file logs run.py / web_interface/app.py write in that case."""
@@ -334,6 +336,7 @@ def list_cache_files():
         }
     })
 @api_v3.route('/cache/delete', methods=['POST'])
+@require_admin
 def delete_cache_file():
     """Delete a specific cache file by key"""
     if not api_v3.cache_manager:
@@ -452,6 +455,7 @@ def get_plugin_errors(plugin_id):
             status_code=500
         )
 @api_v3.route('/errors/clear', methods=['POST'])
+@require_admin
 def clear_old_errors():
     """
     Clear error records older than specified age.
@@ -563,6 +567,7 @@ def get_mqtt_bridge():
                         'details': describe_exception(e)}), 500
 
 @api_v3.route('/integrations/mqtt-bridge/config', methods=['PUT'])
+@require_admin
 def update_mqtt_bridge_config():
     """Write bridge_config.json.
 

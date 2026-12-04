@@ -11,6 +11,7 @@ so their endpoint names do not depend on which module they live in.
 from web_interface.blueprints.api_v3 import (
     _installed_plugin_ids, api_v3, jsonify, logger, request,
 )
+from web_interface.auth import require_admin
 
 
 def _health_tracker():
@@ -83,6 +84,7 @@ def get_plugin_health_single(plugin_id):
 
 
 @api_v3.route('/plugins/health/<plugin_id>/reset', methods=['POST'])
+@require_admin
 def reset_plugin_health(plugin_id):
     """Reset health state for a plugin (manual recovery).
 
@@ -168,6 +170,7 @@ def get_plugin_metrics_single(plugin_id):
 
 
 @api_v3.route('/plugins/metrics/<plugin_id>/reset', methods=['POST'])
+@require_admin
 def reset_plugin_metrics(plugin_id):
     """Reset metrics for a plugin.
 
@@ -212,6 +215,7 @@ def get_fetch_stats():
 
 
 @api_v3.route('/plugins/limits/<plugin_id>', methods=['GET', 'POST'])
+@require_admin
 def manage_plugin_limits(plugin_id):
     """Get or set resource limits for a plugin.
 

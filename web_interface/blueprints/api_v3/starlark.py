@@ -22,6 +22,7 @@ from web_interface.blueprints.api_v3 import (
 )
 import web_interface.blueprints.api_v3 as _pkg
 from web_interface.blueprints.api_v3.wifi import _parse_bool_ish
+from web_interface.auth import require_admin
 # Read through the module rather than bound by value: tests patch these
 # as module attributes, and a value binding would not see the patch.
 # Several are also called from helpers that live in __init__, so the
@@ -836,6 +837,7 @@ def _terminate_editor_process(pid, wait_s=5):
 
 
 @api_v3.route('/starlark/editor/start', methods=['POST'])
+@require_admin
 def start_pixlet_editor():
     """Start an editing session for one app."""
     try:
@@ -936,6 +938,7 @@ def start_pixlet_editor():
                         'details': describe_exception(e)}), 500
 
 @api_v3.route('/starlark/editor/stop', methods=['POST'])
+@require_admin
 def stop_pixlet_editor():
     """End the running session and give the display back."""
     try:

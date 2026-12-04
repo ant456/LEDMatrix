@@ -171,6 +171,7 @@
      The timezone step is verified against the browser's own zone rather than
      compared to the shipped default; see the data-check="timezone" block below
      for why. -->
+{% if not guest_view %}
 {% set _hw = main_config.display.hardware if main_config and main_config.display else {} %}
 {% set _hw_done = (_hw.rows or 0) > 0 and (_hw.cols or 0) > 0 and (_hw.chain_length or 0) > 0 %}
 {% set _loc = main_config.location if main_config and main_config.location else {} %}
@@ -389,6 +390,7 @@
     };
 }());
 </script>
+{% endif %}
 
 <div class="bg-white rounded-lg shadow p-6">
     <div class="border-b border-gray-200 pb-4 mb-6">
@@ -467,15 +469,18 @@
                     <dd class="text-lg font-semibold text-gray-900" id="ledmatrix-version">Loading...</dd>
                 </div>
             </div>
+            {% if not guest_view %}
             <button onclick="checkForUpdates(this)" 
                     class="inline-flex items-center px-3 py-2 border border-blue-300 text-sm font-medium rounded-md text-blue-700 bg-white hover:bg-blue-50">
                 <i class="fas fa-sync-alt mr-2"></i>
                 Check Updates
             </button>
+            {% endif %}
         </div>
     </div>
 
-    <!-- Quick Actions -->
+    {% if not guest_view %}
+    <!-- Quick Actions (admin only: start/stop/update/reboot/restart) -->
     <div class="border-b border-gray-200 pb-4 mb-6">
         <h3 class="text-md font-medium text-gray-900 mb-4">Quick Actions</h3>
         <div class="flex flex-wrap gap-3" hx-ext="json-enc">
@@ -548,6 +553,7 @@
             </button>
         </div>
     </div>
+    {% endif %}
 
     <!-- Display Preview -->
     <div>

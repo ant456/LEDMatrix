@@ -9,6 +9,7 @@ import time
 from web_interface.blueprints.api_v3 import (
     api_v3, describe_exception, jsonify, logger, request,
 )
+from web_interface.auth import require_admin
 
 # Joining a network while the setup AP is up has to take the AP down first,
 # and the caller is almost always a phone connected *through* that AP. Run
@@ -204,6 +205,7 @@ def scan_wifi_networks():
             'message': error_message
         }), 500
 @api_v3.route('/wifi/connect', methods=['POST'])
+@require_admin
 def connect_wifi():
     """Connect to a WiFi network.
 
@@ -282,6 +284,7 @@ def connect_wifi():
     _record_connect_result(ssid, payload)
     return jsonify(payload), (200 if success else 400)
 @api_v3.route('/wifi/disconnect', methods=['POST'])
+@require_admin
 def disconnect_wifi():
     """Disconnect from the current WiFi network"""
     from src.wifi_manager import WiFiManager
@@ -300,6 +303,7 @@ def disconnect_wifi():
             'message': message or 'Failed to disconnect from network'
         }), 400
 @api_v3.route('/wifi/ap/enable', methods=['POST'])
+@require_admin
 def enable_ap_mode():
     """Enable access point mode"""
     from src.wifi_manager import WiFiManager
@@ -321,6 +325,7 @@ def enable_ap_mode():
             'message': message
         }), 400
 @api_v3.route('/wifi/ap/disable', methods=['POST'])
+@require_admin
 def disable_ap_mode():
     """Disable access point mode"""
     from src.wifi_manager import WiFiManager
@@ -353,6 +358,7 @@ def get_auto_enable_ap_mode():
         }
     })
 @api_v3.route('/wifi/ap/auto-enable', methods=['POST'])
+@require_admin
 def set_auto_enable_ap_mode():
     """Set auto-enable AP mode setting"""
     from src.wifi_manager import WiFiManager
@@ -400,6 +406,7 @@ def get_wifi_radio():
         'data': state
     })
 @api_v3.route('/wifi/radio', methods=['POST'])
+@require_admin
 def set_wifi_radio():
     """Turn the WiFi radio on or off.
 

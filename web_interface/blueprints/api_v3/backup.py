@@ -17,6 +17,7 @@ import web_interface.blueprints.api_v3 as _pkg
 # Several are also called from helpers that live in __init__, so the
 # package is the only patch point that covers every caller.
 from web_interface.cache import delete_cached
+from web_interface.auth import require_admin
 
 
 @api_v3.route('/backup/preview', methods=['GET'])
@@ -41,6 +42,7 @@ def backup_list():
         })
     return jsonify({'status': 'success', 'data': entries})
 @api_v3.route('/backup/export', methods=['POST'])
+@require_admin
 def backup_export():
     """Create a new backup ZIP and return its filename."""
     from src.backup_manager import create_backup
@@ -98,6 +100,7 @@ def _installed_path(psm, plugin_id):
 
 
 @api_v3.route('/backup/restore', methods=['POST'])
+@require_admin
 def backup_restore():
     """Restore a backup ZIP with optional RestoreOptions."""
     from src.backup_manager import restore_backup, RestoreOptions
@@ -209,6 +212,7 @@ def backup_restore():
         return jsonify({'status': 'error', 'message': message, 'data': data}), 500
     return jsonify({'status': 'success', 'data': data})
 @api_v3.route('/backup/download/<path:filename>', methods=['GET'])
+@require_admin
 def backup_download(filename):
     """Stream a backup ZIP to the browser."""
     from flask import send_from_directory
@@ -220,6 +224,7 @@ def backup_download(filename):
     except FileNotFoundError:
         return jsonify({'status': 'error', 'message': 'Backup not found'}), 404
 @api_v3.route('/backup/<path:filename>', methods=['DELETE'])
+@require_admin
 def backup_delete(filename):
     """Delete a stored backup ZIP."""
     safe = _safe_backup_path(filename)

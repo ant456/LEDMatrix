@@ -23,6 +23,15 @@
     };
     </script>
 
+    <!-- Guest view (web_interface/auth.py, LEDMATRIX_GUEST_MODE): a visitor
+         without an admin session. Scripts read this to leave out controls
+         the server would refuse anyway; the server is what enforces it. -->
+    <script>
+    window.LEDMATRIX_GUEST_VIEW = {{ 'true' if guest_view else 'false' }};
+    window.LEDMATRIX_GUEST_CANNOT_MANAGE = {{ 'true' if guest_cannot_manage_plugins else 'false' }};
+    window.LEDMATRIX_GUEST_CANNOT_INSTALL = {{ 'true' if guest_cannot_install_plugins else 'false' }};
+    </script>
+
     <!-- Optional web login (web_interface/auth.py): a fetch() answered 401
          with X-LEDMatrix-Login -- the session ran out, or login was turned on
          from another browser -- goes to the login page instead of leaving
@@ -361,6 +370,7 @@
 
                 <!-- Connection status and theme toggle -->
                 <div id="header-widgets" class="flex items-center flex-shrink-0 ml-2 space-x-4">
+                    {% if not guest_view %}
                     <!-- Global settings search -->
                     <div class="relative hidden sm:block" id="settings-search-wrap">
                         <input id="settings-search"
@@ -379,6 +389,15 @@
                              aria-label="Settings search results"
                              class="hidden absolute right-0 mt-1 w-80 max-h-96 overflow-y-auto"></div>
                     </div>
+                    {% endif %}
+
+                    {% if guest_view %}
+                    <!-- Owner login (guest mode): the way in to Settings, Logs and system actions -->
+                    <a href="{{ url_for('ledmatrix_auth.login') }}" class="theme-toggle-btn p-2 rounded-md"
+                       title="Admin login" aria-label="Admin login">
+                        <i class="fas fa-user-lock" aria-hidden="true"></i>
+                    </a>
+                    {% endif %}
 
                     {% if web_auth_state and web_auth_state.signed_in %}
                     <!-- Log out (only shown when the optional web login is on) -->
@@ -444,11 +463,13 @@
                     </span>
                 </div>
                 <div class="flex items-center space-x-3">
+                    {% if not guest_view %}
                     <button onclick="applyUpdate()" id="update-banner-btn"
                             class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-md
                                    update-banner-action transition-colors duration-150">
                         <i class="fas fa-download mr-1" aria-hidden="true"></i> Update Now
                     </button>
+                    {% endif %}
                     <button type="button" onclick="dismissUpdateBanner()"
                             class="update-banner-dismiss rounded p-1 transition-colors duration-150"
                             title="Dismiss" aria-label="Dismiss update">
@@ -476,11 +497,13 @@
                     </span>
                 </div>
                 <div class="flex items-center space-x-3">
+                    {% if not guest_view %}
                     <button onclick="window.restartPendingNow()" id="restart-pending-btn"
                             class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-md
                                    update-banner-action transition-colors duration-150">
                         <i class="fas fa-power-off mr-1" aria-hidden="true"></i> Restart Now
                     </button>
+                    {% endif %}
                     <button type="button" onclick="window.dismissRestartPending()"
                             class="update-banner-dismiss rounded p-1 transition-colors duration-150"
                             title="Dismiss" aria-label="Dismiss restart reminder">
@@ -537,6 +560,7 @@
                             class="nav-tab">
                         <i class="fas fa-tachometer-alt" aria-hidden="true"></i>Overview
                     </button>
+                    {% if not guest_view %}
                     <button @click="activeTab = 'general'"
                             :class="activeTab === 'general' ? 'nav-tab-active' : ''"
                             class="nav-tab">
@@ -597,6 +621,7 @@
                             class="nav-tab">
                         <i class="fas fa-tools" aria-hidden="true"></i>Tools
                     </button>
+                    {% endif %}
                 </nav>
             </div>
 

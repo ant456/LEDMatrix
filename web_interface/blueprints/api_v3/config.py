@@ -19,6 +19,7 @@ from web_interface.auth import SECTION as _WEB_AUTH_SECTION, strip_auth_section
 import web_interface.blueprints.api_v3 as _pkg
 import copy
 from typing import Any, Dict, Iterable, Tuple
+from web_interface.auth import require_admin
 
 # Read through the module rather than bound by value: tests patch these
 # as module attributes, and a value binding would not see the patch.
@@ -347,6 +348,7 @@ def get_schedule_config():
             status_code=500
         )
 @api_v3.route('/config/schedule', methods=['POST'])
+@require_admin
 def save_schedule_config():
     """Save schedule configuration"""
     try:
@@ -396,6 +398,7 @@ def get_plugin_schedules():
 
 
 @api_v3.route('/config/plugin-schedules', methods=['POST'])
+@require_admin
 def save_plugin_schedule():
     """Save one plugin's schedule (src/plugin_schedule.py).
 
@@ -498,6 +501,7 @@ def get_dim_schedule_config():
             status_code=500, details=describe_exception(e)
         )
 @api_v3.route('/config/dim-schedule', methods=['POST'])
+@require_admin
 def save_dim_schedule_config():
     """Save dim schedule configuration"""
     try:
@@ -657,6 +661,7 @@ def save_dim_schedule_config():
             status_code=500, details=describe_exception(e)
         )
 @api_v3.route('/config/main', methods=['POST'])
+@require_admin
 def save_main_config():
     """Save main configuration"""
     try:
@@ -1377,6 +1382,7 @@ def save_main_config():
             status_code=500, details=describe_exception(e)
         )
 @api_v3.route('/config/secrets', methods=['GET'])
+@require_admin
 def get_secrets_config():
     """Get secrets configuration"""
     if not api_v3.config_manager:
@@ -1413,6 +1419,7 @@ def _raw_config_save_error(e):
 
 
 @api_v3.route('/config/raw/main', methods=['POST'])
+@require_admin
 def save_raw_main_config():
     """Save raw main configuration JSON"""
     try:
@@ -1458,6 +1465,7 @@ def save_raw_main_config():
         logger.error("Error saving raw main config", exc_info=True)
         return _raw_config_save_error(e)
 @api_v3.route('/config/raw/secrets', methods=['POST'])
+@require_admin
 def save_raw_secrets_config():
     """Save raw secrets configuration JSON"""
     try:
