@@ -176,7 +176,7 @@
 {% set _hw_done = (_hw.rows or 0) > 0 and (_hw.cols or 0) > 0 and (_hw.chain_length or 0) > 0 %}
 {% set _loc = main_config.location if main_config and main_config.location else {} %}
 {% set _tz = (main_config.timezone if main_config else '') or '' %}
-<div id="getting-started-card" class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4" style="display:none" role="region" aria-label="Getting started checklist">
+<div id="getting-started-card" class="gs-card" style="display:none" role="region" aria-label="Getting started checklist">
     <div class="flex items-start justify-between">
         <div class="flex-1">
             <p class="text-sm font-semibold text-blue-900"><i class="fas fa-rocket mr-1"></i>Getting Started</p>
@@ -392,138 +392,137 @@
 </script>
 {% endif %}
 
-<div class="bg-white rounded-lg shadow p-6">
-    <div class="border-b border-gray-200 pb-4 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900">System Overview</h2>
-        <p class="mt-1 text-sm text-gray-600">Monitor system status and manage your LED matrix display.</p>
-    </div>
-
-    {% if not guest_view %}
-    <!-- Quick Actions (admin only: start/stop/update/reboot/restart) -->
-    <div class="border-b border-gray-200 pb-4 mb-6">
-        <h3 class="text-md font-medium text-gray-900 mb-4">Quick Actions</h3>
-        <div class="flex flex-wrap gap-3" hx-ext="json-enc">
-            <button hx-post="/api/v3/system/action"
-                    hx-vals='{"action": "start_display"}'
-                    hx-swap="none"
-                    hx-on:htmx:after-request="var m='Display started',s='success'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
-                    class="inline-flex items-center px-4 py-2 border border-transparent text-base font-semibold rounded-md text-white bg-green-600 hover:bg-green-700">
-                <i class="fas fa-play mr-2"></i>
-                Start Display
-            </button>
-
-            <button hx-post="/api/v3/system/action"
-                    hx-vals='{"action": "stop_display"}'
-                    hx-swap="none"
-                    hx-on:htmx:after-request="var m='Display stopped',s='success'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
-                    class="inline-flex items-center px-4 py-2 border border-transparent text-base font-semibold rounded-md text-white bg-red-600 hover:bg-red-700">
-                <i class="fas fa-stop mr-2"></i>
-                Stop Display
-            </button>
-
-            <button hx-post="/api/v3/system/action"
-                    hx-vals='{"action": "git_pull"}'
-                    hx-confirm="This will stash any local changes and update the code. Continue?"
-                    hx-swap="none"
-                    hx-on:htmx:after-request="var m='Code update completed',s='info'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; if (d.restart_required) window.notifyCodeUpdateRestart(); } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
-                    class="inline-flex items-center px-4 py-2 border border-gray-300 text-base font-semibold rounded-md text-gray-900 bg-white hover:bg-gray-50">
-                <i class="fas fa-download mr-2"></i>
-                Update Code
-            </button>
-
-            {% if not is_windows %}
-            <button hx-post="/api/v3/system/action"
-                    hx-vals='{"action": "reboot_system"}'
-                    hx-confirm="Are you sure you want to reboot the system?"
-                    hx-swap="none"
-                    hx-on:htmx:after-request="var m='System rebooting...',s='info'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
-                    class="inline-flex items-center px-4 py-2 border border-transparent text-base font-semibold rounded-md text-white bg-yellow-600 hover:bg-yellow-700">
-                <i class="fas fa-power-off mr-2"></i>
-                Reboot System
-            </button>
-
-            <button hx-post="/api/v3/system/action"
-                    hx-vals='{"action": "shutdown_system"}'
-                    hx-confirm="Are you sure you want to shut down the system? This will power off the Raspberry Pi."
-                    hx-swap="none"
-                    hx-on:htmx:after-request="var m='System shutting down...',s='info'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
-                    class="inline-flex items-center px-4 py-2 border border-transparent text-base font-semibold rounded-md text-white bg-red-800 hover:bg-red-900">
-                <i class="fas fa-power-off mr-2"></i>
-                Shutdown System
-            </button>
-            {% endif %}
-
-            <button hx-post="/api/v3/system/action"
-                    hx-vals='{"action": "restart_display_service"}'
-                    hx-swap="none"
-                    hx-on:htmx:after-request="var m='Display service restarted',s='success'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
-                    class="inline-flex items-center px-4 py-2 border border-gray-300 text-base font-semibold rounded-md text-gray-900 bg-white hover:bg-gray-50">
-                <i class="fas fa-redo mr-2"></i>
-                Restart Display Service
-            </button>
-
-            <button hx-post="/api/v3/system/action"
-                    hx-vals='{"action": "restart_web_service"}'
-                    hx-swap="none"
-                    hx-on:htmx:after-request="var m='Web service restarted',s='success'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
-                    class="inline-flex items-center px-4 py-2 border border-gray-300 text-base font-semibold rounded-md text-gray-900 bg-white hover:bg-gray-50">
-                <i class="fas fa-redo mr-2"></i>
-                Restart Web Service
-            </button>
-        </div>
-    </div>
-    {% endif %}
-
-    <!-- Display Preview -->
+<div class="page-head">
     <div>
-        <h3 class="text-md font-medium text-gray-900 mb-4">
-            <i class="fas fa-desktop"></i> Live Display Preview
-        </h3>
-        <!-- overflow-x-auto: on narrow screens a wide preview scrolls at its
+        <h2>Overview</h2>
+        <p>Your display, live, and the controls for it.</p>
+    </div>
+</div>
+
+<div class="ov-grid{% if guest_view %} ov-grid--solo{% endif %}">
+    <!-- Display preview -->
+    <section class="panel p-4 sm:p-5" aria-label="Live display preview">
+        <h3 class="section-title"><i class="fas fa-desktop mr-1"></i> Live Display Preview</h3>
+        <!-- overflow-x-auto (in .preview-frame): on narrow screens a wide preview scrolls at its
              true pixel-perfect size instead of being squeezed (fractional
              downscaling of pixel art reads as blur) -->
-        <div class="bg-gray-900 rounded-lg p-6 border border-gray-700 overflow-x-auto" style="position: relative;">
+        <div class="preview-frame">
             <div id="previewStage" class="preview-stage" style="display:none; position:relative; display:inline-block;">
                 <div id="previewMeta" style="position:absolute; top:-28px; left:0; color:#ddd; font-size:12px; opacity:0.85;"></div>
                 <img id="displayImage" style="image-rendering: pixelated; display: block;" alt="LED Matrix Display">
                 <canvas id="ledCanvas" style="position:absolute; top:0; left:0; pointer-events:none; display:none; z-index: 10;"></canvas>
                 <canvas id="gridOverlay" style="position:absolute; top:0; left:0; pointer-events:none; z-index: 20;"></canvas>
             </div>
-            <div id="displayPlaceholder" class="text-center text-gray-400 py-8">
+            <div id="displayPlaceholder" class="text-center py-8">
                 <i class="fas fa-spinner fa-spin text-4xl mb-3"></i>
                 <p>Connecting to display...</p>
             </div>
         </div>
-        
-        <!-- Display Controls -->
-        <div class="mt-4 flex flex-wrap items-center gap-3">
-            <button onclick="takeScreenshot()" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-900 bg-white hover:bg-gray-50">
-                <i class="fas fa-camera mr-2"></i> Screenshot
+
+        <!-- Display controls -->
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+            <button onclick="takeScreenshot()" class="chip">
+                <i class="fas fa-camera"></i> Screenshot
             </button>
-            
-            <label class="inline-flex items-center gap-2 bg-gray-100 px-3 py-2 rounded-md text-sm">
-                <span>Scale:</span>
+            <label class="chip">
+                <span>Scale</span>
                 <input type="range" id="scaleRange" min="2" max="16" value="8" class="w-20">
-                <span id="scaleValue" class="font-medium">8x</span>
+                <span id="scaleValue" class="font-semibold">8x</span>
             </label>
-            
-            <label class="inline-flex items-center gap-2 bg-gray-100 px-3 py-2 rounded-md text-sm cursor-pointer">
+            <label class="chip">
                 <input type="checkbox" id="toggleGrid" class="rounded">
-                <span>Show pixel grid</span>
+                <span>Pixel grid</span>
             </label>
-            
-            <label class="inline-flex items-center gap-2 bg-gray-100 px-3 py-2 rounded-md text-sm cursor-pointer">
+            <label class="chip">
                 <input type="checkbox" id="toggleLedDots" checked class="rounded">
-                <span>LED dot mode</span>
+                <span>LED dots</span>
             </label>
-            
-            <label class="inline-flex items-center gap-2 bg-gray-100 px-3 py-2 rounded-md text-sm">
-                <span>Dot fill:</span>
+            <label class="chip">
+                <span>Dot fill</span>
                 <input type="range" id="dotFillRange" min="40" max="95" value="75" class="w-16">
-                <span id="dotFillValue" class="font-medium">75%</span>
+                <span id="dotFillValue" class="font-semibold">75%</span>
             </label>
         </div>
-    </div>
+    </section>
+
+    {% if not guest_view %}
+    <!-- Quick actions (admin only: start/stop/update/reboot/restart) -->
+    <aside class="ov-side">
+        <section class="panel p-4" aria-label="Quick actions">
+            <div hx-ext="json-enc">
+            <div class="ov-group">
+                <h3 class="section-title">Display</h3>
+                <div class="ov-actions">
+                <button hx-post="/api/v3/system/action"
+                        hx-vals='{"action": "start_display"}'
+                        hx-swap="none"
+                        hx-on:htmx:after-request="var m='Display started',s='success'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
+                        class="ov-btn is-primary">
+                    <i class="fas fa-play"></i>Start Display
+                </button>
+                <button hx-post="/api/v3/system/action"
+                        hx-vals='{"action": "stop_display"}'
+                        hx-swap="none"
+                        hx-on:htmx:after-request="var m='Display stopped',s='success'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
+                        class="ov-btn is-danger">
+                    <i class="fas fa-stop"></i>Stop Display
+                </button>
+                <button hx-post="/api/v3/system/action"
+                        hx-vals='{"action": "restart_display_service"}'
+                        hx-swap="none"
+                        hx-on:htmx:after-request="var m='Display service restarted',s='success'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
+                        class="ov-btn ">
+                    <i class="fas fa-redo"></i>Restart Display Service
+                </button>
+                </div>
+            </div>
+            <div class="ov-group">
+                <h3 class="section-title">Software</h3>
+                <div class="ov-actions">
+                <button hx-post="/api/v3/system/action"
+                        hx-vals='{"action": "git_pull"}'
+                        hx-confirm="This will stash any local changes and update the code. Continue?"
+                        hx-swap="none"
+                        hx-on:htmx:after-request="var m='Code update completed',s='info'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; if (d.restart_required) window.notifyCodeUpdateRestart(); } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
+                        class="ov-btn ">
+                    <i class="fas fa-download"></i>Update Code
+                </button>
+                <button hx-post="/api/v3/system/action"
+                        hx-vals='{"action": "restart_web_service"}'
+                        hx-swap="none"
+                        hx-on:htmx:after-request="var m='Web service restarted',s='success'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
+                        class="ov-btn ">
+                    <i class="fas fa-redo"></i>Restart Web Service
+                </button>
+                </div>
+            </div>
+            {% if not is_windows %}
+            <div class="ov-group">
+                <h3 class="section-title">Device</h3>
+                <div class="ov-actions">
+                <button hx-post="/api/v3/system/action"
+                        hx-vals='{"action": "reboot_system"}'
+                        hx-confirm="Are you sure you want to reboot the system?"
+                        hx-swap="none"
+                        hx-on:htmx:after-request="var m='System rebooting...',s='info'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
+                        class="ov-btn is-warn">
+                    <i class="fas fa-power-off"></i>Reboot System
+                </button>
+                <button hx-post="/api/v3/system/action"
+                        hx-vals='{"action": "shutdown_system"}'
+                        hx-confirm="Are you sure you want to shut down the system? This will power off the Raspberry Pi."
+                        hx-swap="none"
+                        hx-on:htmx:after-request="var m='System shutting down...',s='info'; try { var d=JSON.parse(event.detail.xhr.responseText); m=d.message||m; s=d.status||s; } catch(e) { s=(event.detail.xhr&&event.detail.xhr.status>=400?'error':s); } showNotification(m,s);"
+                        class="ov-btn is-danger">
+                    <i class="fas fa-power-off"></i>Shutdown System
+                </button>
+                </div>
+            </div>
+            {% endif %}
+            </div>
+        </section>
+    </aside>
+    {% endif %}
 </div>
 
 <!-- Stats are updated via the global updateSystemStats function in base.html -->

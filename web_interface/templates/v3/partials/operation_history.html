@@ -1,10 +1,12 @@
 {# No inline script: static/v3/js/pages/operation-history.js runs this page.
    The page registry (static/v3/js/core/registry.js) starts it when this root
    appears and stops it when the partial is swapped away. #}
-<div class="bg-white rounded-lg shadow p-6" data-page="operation-history">
-    <div class="border-b border-gray-200 pb-4 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900">Operation History</h2>
-        <p class="mt-1 text-sm text-gray-600">View history of plugin operations and configuration changes for debugging and auditing.</p>
+<div class="panel p-6" data-page="operation-history">
+    <div class="page-head">
+        <div>
+            <h2>Operation History</h2>
+            <p>View history of plugin operations and configuration changes for debugging and auditing.</p>
+        </div>
     </div>
 
     <!-- Controls -->

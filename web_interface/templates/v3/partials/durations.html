@@ -2,10 +2,12 @@
 {# No inline script: static/v3/js/pages/durations.js starts the rotation-order
    list. The page registry (static/v3/js/core/registry.js) starts it when this
    root appears and stops it when the partial is swapped away. #}
-<div class="bg-white rounded-lg shadow p-6" data-page="durations">
-    <div class="border-b border-gray-200 pb-4 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900">Rotation &amp; Durations</h2>
-        <p class="mt-1 text-sm text-gray-600">Set the order plugins rotate on the display and how long each screen is shown. Durations are in seconds.</p>
+<div class="panel p-6" data-page="durations">
+    <div class="page-head">
+        <div>
+            <h2>Rotation &amp; Durations</h2>
+            <p>Set the order plugins rotate on the display and how long each screen is shown. Durations are in seconds.</p>
+        </div>
     </div>
 
     {{ ui.settings_filter() }}
@@ -25,7 +27,7 @@
              second, ... in the normal display rotation. Saved as
              display.plugin_rotation_order and applied by the display
              controller on startup and live plugin enable/disable. -->
-        <div class="bg-gray-50 rounded-lg p-4">
+        <div class="panel-inset p-4">
             <h3 class="text-md font-medium text-gray-900 mb-1">Rotation Order</h3>
             <p class="text-sm text-gray-600 mb-3">Drag plugins to set the order they rotate on the display. Each plugin's screens keep their own order within its turn. Takes effect after saving and restarting the display.</p>
             <div id="rotation_plugin_order" class="space-y-2 bg-white rounded-lg p-3 border border-gray-200">
@@ -36,7 +38,7 @@
         </div>
 
         {% if duration_groups %}
-        <div class="bg-gray-50 rounded-lg p-4 space-y-5">
+        <div class="panel-inset p-4 space-y-5">
             <div>
                 <h3 class="text-md font-medium text-gray-900 mb-1">Screen Durations</h3>
                 <p class="text-sm text-gray-600">How long each screen stays on before rotating to the next one, in seconds (5&ndash;600). Leave a screen blank to use its plugin's own duration, shown greyed out.</p>
@@ -65,7 +67,7 @@
             {% endfor %}
         </div>
         {% else %}
-        <div class="bg-gray-50 rounded-lg p-4">
+        <div class="panel-inset p-4">
             <p class="text-sm text-gray-500 italic">No enabled plugins found &mdash; enable a plugin in the Plugin Manager to set its screen durations here.</p>
         </div>
         {% endif %}

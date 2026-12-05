@@ -1,7 +1,7 @@
 <div class="space-y-6" id="tools-root">
 
     <!-- System Diagnostics -->
-    <div class="bg-white rounded-lg shadow p-6">
+    <div class="panel p-6">
         <div class="border-b border-gray-200 pb-4 mb-6 flex items-start justify-between gap-4">
             <div>
                 <h2 class="text-lg font-semibold text-gray-900">System Diagnostics</h2>
@@ -19,11 +19,13 @@
     </div>
 
     <!-- Git & Updates -->
-    <div class="bg-white rounded-lg shadow p-6">
-        <div class="border-b border-gray-200 pb-4 mb-6">
-            <h2 class="text-lg font-semibold text-gray-900">Git &amp; Updates</h2>
-            <p class="mt-1 text-sm text-gray-600">Inspect the current git state and pull or reset to the latest remote code.</p>
+    <div class="panel p-6">
+        <div class="page-head">
+        <div>
+            <h2>Git &amp; Updates</h2>
+            <p>Inspect the current git state and pull or reset to the latest remote code.</p>
         </div>
+    </div>
 
         <!-- Git status info -->
         <div id="git-info-panel" class="mb-6 bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm">
@@ -91,11 +93,13 @@
     </div>
 
     <!-- Python Dependencies -->
-    <div class="bg-white rounded-lg shadow p-6">
-        <div class="border-b border-gray-200 pb-4 mb-6">
-            <h2 class="text-lg font-semibold text-gray-900">Python Dependencies</h2>
-            <p class="mt-1 text-sm text-gray-600">Re-run <code class="bg-gray-100 px-1 rounded">pip install</code> to fix missing or broken packages.</p>
+    <div class="panel p-6">
+        <div class="page-head">
+        <div>
+            <h2>Python Dependencies</h2>
+            <p>Re-run <code class="bg-gray-100 px-1 rounded">pip install</code> to fix missing or broken packages.</p>
         </div>
+    </div>
 
         <div class="space-y-4">
             <!-- Base requirements -->
@@ -127,11 +131,13 @@
     </div>
 
     <!-- Maintenance -->
-    <div class="bg-white rounded-lg shadow p-6">
-        <div class="border-b border-gray-200 pb-4 mb-6">
-            <h2 class="text-lg font-semibold text-gray-900">Maintenance</h2>
-            <p class="mt-1 text-sm text-gray-600">Housekeeping operations that don't affect config or plugins.</p>
+    <div class="panel p-6">
+        <div class="page-head">
+        <div>
+            <h2>Maintenance</h2>
+            <p>Housekeeping operations that don't affect config or plugins.</p>
         </div>
+    </div>
 
         <div class="space-y-4">
             <div class="flex flex-wrap sm:flex-nowrap items-start justify-between gap-4">
@@ -149,22 +155,26 @@
     </div>
 
     <!-- Power Supply Diagnostics -->
-    <div class="bg-white rounded-lg shadow p-6">
-        <div class="border-b border-gray-200 pb-4 mb-6">
-            <h2 class="text-lg font-semibold text-gray-900">Power Supply</h2>
-            <p class="mt-1 text-sm text-gray-600">Raspberry Pi under-voltage/throttling status (via <code class="bg-gray-100 px-1 rounded">vcgencmd get_throttled</code>). A marginal power supply is a common cause of visible flicker or dimming on LED panels.</p>
+    <div class="panel p-6">
+        <div class="page-head">
+        <div>
+            <h2>Power Supply</h2>
+            <p>Raspberry Pi under-voltage/throttling status (via <code class="bg-gray-100 px-1 rounded">vcgencmd get_throttled</code>). A marginal power supply is a common cause of visible flicker or dimming on LED panels.</p>
         </div>
+    </div>
         <div id="power-info-panel" class="text-sm">
             <div class="animate-pulse text-gray-400">Waiting for live stats…</div>
         </div>
     </div>
 
     <!-- Network Radio -->
-    <div class="bg-white rounded-lg shadow p-6">
-        <div class="border-b border-gray-200 pb-4 mb-6">
-            <h2 class="text-lg font-semibold text-gray-900">Network Radio</h2>
-            <p class="mt-1 text-sm text-gray-600">Turn the WiFi radio on or off. Full WiFi setup (scan, connect, hotspot) lives on the <span class="font-medium">WiFi</span> tab.</p>
+    <div class="panel p-6">
+        <div class="page-head">
+        <div>
+            <h2>Network Radio</h2>
+            <p>Turn the WiFi radio on or off. Full WiFi setup (scan, connect, hotspot) lives on the <span class="font-medium">WiFi</span> tab.</p>
         </div>
+    </div>
 
         <div class="flex flex-wrap sm:flex-nowrap items-start justify-between gap-4">
             <div>
@@ -201,11 +211,13 @@
     </div>
 
     <!-- Services -->
-    <div class="bg-white rounded-lg shadow p-6">
-        <div class="border-b border-gray-200 pb-4 mb-6">
-            <h2 class="text-lg font-semibold text-gray-900">Services</h2>
-            <p class="mt-1 text-sm text-gray-600">Quick access to service restarts.</p>
+    <div class="panel p-6">
+        <div class="page-head">
+        <div>
+            <h2>Services</h2>
+            <p>Quick access to service restarts.</p>
         </div>
+    </div>
 
         <div class="space-y-4">
             <div class="flex flex-wrap sm:flex-nowrap items-start justify-between gap-4">
@@ -235,7 +247,7 @@
     </div>
 
     <!-- MQTT Bridge -->
-    <div class="bg-white rounded-lg shadow p-6">
+    <div class="panel p-6">
         <div class="border-b border-gray-200 pb-4 mb-6">
             <div class="flex items-center justify-between gap-4">
                 <h2 class="text-lg font-semibold text-gray-900">MQTT Bridge</h2>
@@ -253,10 +265,11 @@
     </div>
 
     <!-- Pixlet Config Editor -->
-    <div class="bg-white rounded-lg shadow p-6">
-        <div class="border-b border-gray-200 pb-4 mb-6">
-            <h2 class="text-lg font-semibold text-gray-900">Pixlet Config Editor</h2>
-            <p class="mt-1 text-sm text-gray-600">
+    <div class="panel p-6">
+        <div class="page-head">
+        <div>
+            <h2>Pixlet Config Editor</h2>
+            <p>
                 Opens a Starlark app in Pixlet's own config form, which runs the app for real &mdash;
                 so dropdowns that build their options at runtime work, and you see the render update
                 as you type.
@@ -268,6 +281,7 @@
                 panel is never left dark.
             </p>
         </div>
+    </div>
 
         <div id="pixlet-editor-body" class="space-y-4">
             <p class="text-sm text-gray-500">Loading apps&hellip;</p>
@@ -275,11 +289,13 @@
     </div>
 
     <!-- System Power -->
-    <div class="bg-white rounded-lg shadow p-6">
-        <div class="border-b border-gray-200 pb-4 mb-6">
-            <h2 class="text-lg font-semibold text-gray-900">System Power</h2>
-            <p class="mt-1 text-sm text-gray-600">Reboot or shut down the Raspberry Pi. The web interface will go offline.</p>
+    <div class="panel p-6">
+        <div class="page-head">
+        <div>
+            <h2>System Power</h2>
+            <p>Reboot or shut down the Raspberry Pi. The web interface will go offline.</p>
         </div>
+    </div>
 
         <div class="space-y-4">
             <!-- Reboot -->
@@ -337,7 +353,7 @@
     </div>
 
     <!-- Plugin Health -->
-    <div class="bg-white rounded-lg shadow p-6">
+    <div class="panel p-6">
         <div class="border-b border-gray-200 pb-4 mb-6 flex items-start justify-between gap-4">
             <div>
                 <h2 class="text-lg font-semibold text-gray-900">Plugin Health</h2>
@@ -713,7 +729,7 @@
 
     function diagTile(icon, iconColor, label, value, sub) {
         return `
-            <div class="bg-gray-50 rounded-lg p-4">
+            <div class="panel-inset p-4">
                 <div class="flex items-center">
                     <div class="flex-shrink-0"><i class="fas ${icon} ${iconColor} text-xl"></i></div>
                     <div class="ml-3 w-0 flex-1">

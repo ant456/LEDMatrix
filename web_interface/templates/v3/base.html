@@ -345,11 +345,11 @@
     <!-- Custom v3 styles -->
     <link rel="stylesheet" href="{{ url_for('static', filename='v3/app.css') }}">
 </head>
-<body x-data="app()" class="bg-gray-50 min-h-screen">
+<body x-data="app()" class="min-h-screen">
     <a href="#tab-content" class="skip-link">Skip to main content</a>
     <!-- Header -->
-    <header class="bg-white shadow-md border-b border-gray-200">
-        <div class="mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16" style="max-width: 100%;">
+    <header class="app-header">
+        <div class="app-wrap mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center min-w-0">
                     <!-- Mobile nav toggle (hamburger) — hidden at md and up -->
@@ -363,8 +363,9 @@
                             title="Menu">
                         <i class="fas fa-bars" aria-hidden="true"></i>
                     </button>
-                    <h1 class="text-lg sm:text-xl font-bold text-gray-900 truncate">
-                        <i class="fas fa-tv text-blue-600 mr-2" aria-hidden="true"></i>LED Matrix Control
+                    <h1 class="app-title text-lg sm:text-xl truncate flex items-center">
+                        <img class="brand-mark" src="{{ url_for('static', filename='v3/icons/brand-mark.svg') }}" alt="" aria-hidden="true">
+                        <span>LED Matrix Control</span>
                     </h1>
                 </div>
 
@@ -453,7 +454,7 @@
     <!-- Update available banner -->
     <div id="update-banner" style="display:none"
          class="update-banner border-b transition-all duration-300 ease-in-out">
-        <div class="mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-2" style="max-width:100%">
+        <div class="app-wrap mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-2">
             <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                     <i class="fas fa-arrow-circle-up text-lg" aria-hidden="true"></i>
@@ -487,7 +488,7 @@
          and don't trigger this. Wired in app.js (noteRestartRequired). -->
     <div id="restart-pending-banner" style="display:none"
          class="update-banner border-b transition-all duration-300 ease-in-out">
-        <div class="mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-2" style="max-width:100%">
+        <div class="app-wrap mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-2">
             <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                     <i class="fas fa-rotate text-lg" aria-hidden="true"></i>
@@ -517,7 +518,7 @@
     <!-- Under-voltage / throttling warning banner -->
     <div id="power-warning-banner" style="display:none"
          class="power-warning-banner border-b transition-all duration-300 ease-in-out">
-        <div class="mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-2" style="max-width:100%">
+        <div class="app-wrap mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-2">
             <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                     <i class="fas fa-exclamation-triangle text-lg" aria-hidden="true"></i>
@@ -536,7 +537,7 @@
     </div>
 
     <!-- Main content -->
-    <main class="mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-8" style="max-width: 100%;">
+    <main class="app-main app-wrap mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-6">
         <!-- Backdrop shown behind the mobile nav drawer (no-op at md and up) -->
         <div class="nav-backdrop" x-show="mobileNavOpen" x-transition.opacity
              @click="mobileNavOpen = false" aria-hidden="true" style="display: none;"></div>
@@ -550,17 +551,36 @@
                  moved (not copied) into this slot by placeHeaderWidgets() in app.js -->
             <div id="drawer-widgets"></div>
 
-        <!-- Navigation tabs -->
-        <div class="mb-8">
-            <!-- First row - System tabs -->
-            <div class="border-b border-gray-200 mb-4">
-                <nav aria-label="System settings" class="-mb-px flex flex-wrap gap-y-2 gap-x-2 lg:gap-x-3 xl:gap-x-4">
+        <!-- Navigation tabs: a sidebar from md up, the drawer below. Grouped, not one flat row.
+             #plugin-tabs-row > nav is where app-shell.js / app-early.js append one button per installed
+             plugin, so that pair of ids and the .plugin-tab / .nav-tab classes must stay. -->
+        <div class="nav-groups">
+            <div class="nav-group">
+                <nav aria-label="Overview" class="nav-list">
                     <button @click="activeTab = 'overview'"
                             :class="activeTab === 'overview' ? 'nav-tab-active' : ''"
                             class="nav-tab">
                         <i class="fas fa-tachometer-alt" aria-hidden="true"></i>Overview
                     </button>
-                    {% if not guest_view %}
+                </nav>
+            </div>
+
+            <div id="plugin-tabs-row" class="nav-group">
+                <div class="nav-group-label">Plugins</div>
+                <nav aria-label="Plugins" class="nav-list">
+                    <button @click="activeTab = 'plugins'; if (typeof htmx === 'undefined') { $nextTick(() => loadPartialDirect('plugins-content', '/v3/partials/plugins')); }"
+                            :class="activeTab === 'plugins' ? 'nav-tab-active' : ''"
+                            class="nav-tab">
+                        <i class="fas fa-plug" aria-hidden="true"></i>Plugin Manager
+                    </button>
+                    <!-- Installed plugin tabs will be added here dynamically -->
+                </nav>
+            </div>
+
+            {% if not guest_view %}
+            <div class="nav-group">
+                <div class="nav-group-label">Settings</div>
+                <nav aria-label="Settings" class="nav-list">
                     <button @click="activeTab = 'general'"
                             :class="activeTab === 'general' ? 'nav-tab-active' : ''"
                             class="nav-tab">
@@ -569,23 +589,53 @@
                     <button @click="activeTab = 'wifi'"
                             :class="activeTab === 'wifi' ? 'nav-tab-active' : ''"
                             class="nav-tab">
-                        <i class="fas fa-wifi" aria-hidden="true"></i>WiFi
-                    </button>
-                    <button @click="activeTab = 'schedule'"
-                            :class="activeTab === 'schedule' ? 'nav-tab-active' : ''"
-                            class="nav-tab">
-                        <i class="fas fa-clock" aria-hidden="true"></i>Schedule
+                        <i class="fas fa-wifi" aria-hidden="true"></i>Wi-Fi
                     </button>
                     <button @click="activeTab = 'display'"
                             :class="activeTab === 'display' ? 'nav-tab-active' : ''"
                             class="nav-tab">
                         <i class="fas fa-desktop" aria-hidden="true"></i>Display
                     </button>
+                    <button @click="activeTab = 'schedule'"
+                            :class="activeTab === 'schedule' ? 'nav-tab-active' : ''"
+                            class="nav-tab">
+                        <i class="fas fa-clock" aria-hidden="true"></i>Schedule
+                    </button>
                     <button @click="activeTab = 'durations'"
                             :class="activeTab === 'durations' ? 'nav-tab-active' : ''"
                             class="nav-tab">
                         <i class="fas fa-rotate" aria-hidden="true"></i>Rotation
                     </button>
+                    <button @click="activeTab = 'fonts'"
+                            :class="activeTab === 'fonts' ? 'nav-tab-active' : ''"
+                            class="nav-tab">
+                        <i class="fas fa-font" aria-hidden="true"></i>Fonts
+                    </button>
+                </nav>
+            </div>
+            <div class="nav-group">
+                <div class="nav-group-label">System</div>
+                <nav aria-label="System" class="nav-list">
+                    <button @click="activeTab = 'logs'"
+                            :class="activeTab === 'logs' ? 'nav-tab-active' : ''"
+                            class="nav-tab">
+                        <i class="fas fa-file-alt" aria-hidden="true"></i>Logs
+                    </button>
+                    <button @click="activeTab = 'operation-history'"
+                            :class="activeTab === 'operation-history' ? 'nav-tab-active' : ''"
+                            class="nav-tab">
+                        <i class="fas fa-history" aria-hidden="true"></i>Operation History
+                    </button>
+                    <button @click="activeTab = 'cache'"
+                            :class="activeTab === 'cache' ? 'nav-tab-active' : ''"
+                            class="nav-tab">
+                        <i class="fas fa-database" aria-hidden="true"></i>Cache
+                    </button>
+                </nav>
+            </div>
+            <div class="nav-group">
+                <div class="nav-group-label">Advanced</div>
+                <nav aria-label="Advanced" class="nav-list">
                     <button @click="activeTab = 'config-editor'"
                             :class="activeTab === 'config-editor' ? 'nav-tab-active' : ''"
                             class="nav-tab">
@@ -596,46 +646,14 @@
                             class="nav-tab">
                         <i class="fas fa-save" aria-hidden="true"></i>Backup &amp; Restore
                     </button>
-                    <button @click="activeTab = 'fonts'"
-                            :class="activeTab === 'fonts' ? 'nav-tab-active' : ''"
-                            class="nav-tab">
-                        <i class="fas fa-font" aria-hidden="true"></i>Fonts
-                    </button>
-                    <button @click="activeTab = 'logs'"
-                            :class="activeTab === 'logs' ? 'nav-tab-active' : ''"
-                            class="nav-tab">
-                        <i class="fas fa-file-alt" aria-hidden="true"></i>Logs
-                    </button>
-                    <button @click="activeTab = 'cache'"
-                            :class="activeTab === 'cache' ? 'nav-tab-active' : ''"
-                            class="nav-tab">
-                        <i class="fas fa-database" aria-hidden="true"></i>Cache
-                    </button>
-                    <button @click="activeTab = 'operation-history'"
-                            :class="activeTab === 'operation-history' ? 'nav-tab-active' : ''"
-                            class="nav-tab">
-                        <i class="fas fa-history" aria-hidden="true"></i>Operation History
-                    </button>
                     <button @click="activeTab = 'tools'"
                             :class="activeTab === 'tools' ? 'nav-tab-active' : ''"
                             class="nav-tab">
                         <i class="fas fa-tools" aria-hidden="true"></i>Tools
                     </button>
-                    {% endif %}
                 </nav>
             </div>
-
-            <!-- Second row - Plugin tabs (populated dynamically) -->
-            <div id="plugin-tabs-row" class="border-b border-gray-200">
-                <nav aria-label="Plugins" class="-mb-px flex flex-wrap gap-y-2 gap-x-2 lg:gap-x-3 xl:gap-x-4">
-                    <button @click="activeTab = 'plugins'; if (typeof htmx === 'undefined') { $nextTick(() => loadPartialDirect('plugins-content', '/v3/partials/plugins')); }"
-                            :class="activeTab === 'plugins' ? 'nav-tab-active' : ''"
-                            class="nav-tab">
-                        <i class="fas fa-plug" aria-hidden="true"></i>Plugin Manager
-                    </button>
-                    <!-- Installed plugin tabs will be added here dynamically -->
-                </nav>
-            </div>
+            {% endif %}
         </div>
         </div> <!-- /#site-nav -->
 
@@ -674,7 +692,7 @@
             <div x-show="activeTab === 'overview'" x-transition>
                 <div id="overview-content" hx-get="/v3/partials/overview" hx-trigger="loadtab" hx-swap="innerHTML" hx-on::response-error="loadPartialDirect(this.id, this.getAttribute('hx-get'))">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="h-32 bg-gray-200 rounded"></div>
                         </div>
@@ -686,7 +704,7 @@
             <div x-show="activeTab === 'general'" x-transition>
                 <div id="general-content" hx-get="/v3/partials/general" hx-trigger="loadtab" hx-swap="innerHTML">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="space-y-4">
                                 <div class="h-10 bg-gray-200 rounded"></div>
@@ -706,7 +724,7 @@
                      hx-swap="innerHTML"
                      hx-on::response-error="loadPartialDirect(this.id, this.getAttribute('hx-get'))">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="space-y-4">
                                 <div class="h-10 bg-gray-200 rounded"></div>
@@ -722,7 +740,7 @@
             <div x-show="activeTab === 'schedule'" x-transition>
                 <div id="schedule-content" hx-get="/v3/partials/schedule" hx-trigger="loadtab" hx-swap="innerHTML">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="space-y-4">
                                 <div class="h-10 bg-gray-200 rounded"></div>
@@ -738,7 +756,7 @@
             <div x-show="activeTab === 'display'" x-transition>
                 <div id="display-content" hx-get="/v3/partials/display" hx-trigger="loadtab" hx-swap="innerHTML">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div class="h-32 bg-gray-200 rounded"></div>
@@ -753,7 +771,7 @@
             <div x-show="activeTab === 'durations'" x-transition>
                 <div id="durations-content" hx-get="/v3/partials/durations" hx-trigger="loadtab" hx-swap="innerHTML">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="h-32 bg-gray-200 rounded"></div>
                         </div>
@@ -765,7 +783,7 @@
             <div x-show="activeTab === 'backup-restore'" x-transition>
                 <div id="backup-restore-content" hx-get="/v3/partials/backup-restore" hx-trigger="loadtab" hx-swap="innerHTML">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="h-32 bg-gray-200 rounded"></div>
                         </div>
@@ -777,7 +795,7 @@
             <div x-show="activeTab === 'config-editor'" x-transition>
                 <div id="config-editor-content" hx-get="/v3/partials/raw-json" hx-trigger="loadtab" hx-swap="innerHTML">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="space-y-4">
                                 <div class="h-64 bg-gray-200 rounded"></div>
@@ -793,7 +811,7 @@
                 <div id="plugins-content" hx-get="/v3/partials/plugins" hx-trigger="loadtab" hx-swap="innerHTML"
                      hx-on::response-error="loadPartialDirect(this.id, this.getAttribute('hx-get'))">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 <div class="h-24 bg-gray-200 rounded"></div>
@@ -809,7 +827,7 @@
             <div x-show="activeTab === 'fonts'" x-transition>
                 <div id="fonts-content" hx-get="/v3/partials/fonts" hx-trigger="loadtab" hx-swap="innerHTML">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="space-y-4">
                                 <div class="h-20 bg-gray-200 rounded"></div>
@@ -824,7 +842,7 @@
             <div x-show="activeTab === 'logs'" x-transition>
                 <div id="logs-content" hx-get="/v3/partials/logs" hx-trigger="loadtab" hx-swap="innerHTML">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="h-96 bg-gray-200 rounded"></div>
                         </div>
@@ -836,7 +854,7 @@
             <div x-show="activeTab === 'cache'" x-transition>
                 <div id="cache-content" hx-get="/v3/partials/cache" hx-trigger="loadtab" hx-swap="innerHTML">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="h-64 bg-gray-200 rounded"></div>
                         </div>
@@ -848,7 +866,7 @@
             <div x-show="activeTab === 'operation-history'" x-transition>
                 <div id="operation-history-content" hx-get="/v3/partials/operation-history" hx-trigger="loadtab" hx-swap="innerHTML">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="h-64 bg-gray-200 rounded"></div>
                         </div>
@@ -860,7 +878,7 @@
             <div x-show="activeTab === 'tools'" x-transition>
                 <div id="tools-content" hx-get="/v3/partials/tools" hx-trigger="loadtab" hx-swap="innerHTML">
                     <div class="animate-pulse">
-                        <div class="bg-white rounded-lg shadow p-6">
+                        <div class="panel p-6">
                             <div class="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
                             <div class="h-32 bg-gray-200 rounded"></div>
                         </div>
@@ -880,7 +898,7 @@
                 <div x-show="activeTab === plugin.id" x-transition>
                     <!-- Only load content when tab is active (lazy loading) -->
                     <template x-if="activeTab === plugin.id">
-                        <div class="bg-white rounded-lg shadow p-6 plugin-config-tab"
+                        <div class="panel p-6 plugin-config-tab"
                              :id="'plugin-config-' + plugin.id"
                              x-init="$nextTick(() => {
                                  const el = $el;

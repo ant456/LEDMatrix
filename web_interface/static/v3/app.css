@@ -1,78 +1,94 @@
 /* LED Matrix v3 Custom Styles */
 /* Modern, clean design with utility classes */
 
-/* CSS Custom Properties for Theme Colors */
+/* CSS Custom Properties for Theme Colors.
+   One palette for the whole product: the blue-to-pink accent pair and the
+   deep-navy surfaces of the project's site and manual (landing-page/), so the
+   admin UI reads as the same thing. Light mode keeps the hues but deepens them
+   until text on white passes contrast. --brand-a / --brand-b are the gradient
+   stops; --color-primary is the solid fallback and the focus ring. */
 :root {
-    --color-primary: #2563eb;
-    --color-primary-hover: #1d4ed8;
+    --brand-a: #1d72c8;
+    --brand-b: #c4309f;
+    --brand-gradient: linear-gradient(135deg, var(--brand-a), #6a5ae0 60%, var(--brand-b));
+    --color-on-brand: #ffffff;
+    --color-primary: #1d72c8;
+    --color-primary-hover: #1759a8;
     --color-secondary: #059669;
     --color-secondary-hover: #047857;
-    --color-accent: #7c3aed;
-    --color-accent-hover: #6d28d9;
-    --color-background: #f9fafb;
+    --color-accent: #c4309f;
+    --color-accent-hover: #a82786;
+    --color-background: #f2f4fa;
     --color-surface: #ffffff;
-    --color-text-primary: #111827;
-    --color-text-secondary: #374151;
-    --color-text-tertiary: #4b5563;
-    --color-border: #e5e7eb;
-    --color-border-light: #f3f4f6;
-    --color-success: #059669;
+    --color-surface-2: #f6f8fc;
+    --color-text-primary: #0f1626;
+    --color-text-secondary: #334155;
+    --color-text-tertiary: #566178;
+    --color-border: #e0e5f0;
+    --color-border-light: #eef1f8;
+    --color-success: #047857;
     --color-success-bg: #d1fae5;
     --color-error: #dc2626;
     --color-error-bg: #fee2e2;
-    --color-warning: #d97706;
+    --color-warning: #b45309;
     --color-warning-bg: #fef3c7;
-    --color-info: #2563eb;
-    --color-info-bg: #dbeafe;
-    --color-purple-bg: #f3e8ff;
-    --color-purple-text: #6b21a8;
+    --color-info: #1d72c8;
+    --color-info-bg: #dcecfb;
+    --color-purple-bg: #f6e6f2;
+    --color-purple-text: #8c1f74;
     --color-field-bg: #ffffff;
-    --color-field-border: #d1d5db;
-    --color-focus-ring: #2563eb;
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 5%);
-    --shadow: 0 1px 3px 0 rgb(0 0 0 / 10%), 0 1px 2px 0 rgb(0 0 0 / 6%);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -1px rgb(0 0 0 / 6%);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -2px rgb(0 0 0 / 5%);
+    --color-field-border: #c9d2e3;
+    --color-focus-ring: #1d72c8;
+    --radius-card: 0.875rem;
+    --shadow-sm: 0 1px 2px 0 rgb(15 22 38 / 6%);
+    --shadow: 0 1px 3px 0 rgb(15 22 38 / 8%), 0 1px 2px 0 rgb(15 22 38 / 5%);
+    --shadow-md: 0 4px 10px -2px rgb(15 22 38 / 10%), 0 2px 4px -1px rgb(15 22 38 / 6%);
+    --shadow-lg: 0 14px 24px -6px rgb(15 22 38 / 14%), 0 4px 8px -2px rgb(15 22 38 / 6%);
 }
 
 /* Dark Theme Overrides */
 [data-theme="dark"] {
-    --color-primary: #3b82f6;
-    --color-primary-hover: #60a5fa;
-    --color-secondary: #10b981;
-    --color-secondary-hover: #34d399;
-    --color-accent: #8b5cf6;
-    --color-accent-hover: #a78bfa;
-    --color-background: #111827;
-    --color-surface: #1f2937;
-    --color-text-primary: #f9fafb;
-    --color-text-secondary: #d1d5db;
-    --color-text-tertiary: #9ca3af;
-    --color-border: #374151;
-    --color-border-light: #1f2937;
+    --brand-a: #4fb2ff;
+    --brand-b: #ff7ad9;
+    --brand-gradient: linear-gradient(135deg, var(--brand-a), #a98cff 55%, var(--brand-b));
+    --color-on-brand: #06101f;
+    --color-primary: #4fb2ff;
+    --color-primary-hover: #7cc5ff;
+    --color-secondary: #34d399;
+    --color-secondary-hover: #6ee7b7;
+    --color-accent: #ff7ad9;
+    --color-accent-hover: #ff9fe6;
+    --color-background: #0a0e16;
+    --color-surface: #0f1521;
+    --color-surface-2: #141c2c;
+    --color-text-primary: #eef1f6;
+    --color-text-secondary: #c3cbd9;
+    --color-text-tertiary: #8995a8;
+    --color-border: #232d42;
+    --color-border-light: #141c2c;
     --color-success: #34d399;
-    --color-success-bg: #064e3b;
+    --color-success-bg: #05392c;
     --color-error: #f87171;
-    --color-error-bg: #7f1d1d;
+    --color-error-bg: #4a1a22;
     --color-warning: #fbbf24;
-    --color-warning-bg: #78350f;
-    --color-info: #60a5fa;
-    --color-info-bg: #1e3a5f;
-    --color-purple-bg: #2e1065;
-    --color-purple-text: #c4b5fd;
-    --color-field-bg: #374151;
-    --color-field-border: #4b5563;
-    --color-focus-ring: #60a5fa;
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 30%);
-    --shadow: 0 1px 3px 0 rgb(0 0 0 / 40%), 0 1px 2px 0 rgb(0 0 0 / 30%);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 40%), 0 2px 4px -1px rgb(0 0 0 / 30%);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 40%), 0 4px 6px -2px rgb(0 0 0 / 30%);
+    --color-warning-bg: #4a3512;
+    --color-info: #6bbcff;
+    --color-info-bg: #12304d;
+    --color-purple-bg: #3a1a38;
+    --color-purple-text: #ff9fe6;
+    --color-field-bg: #0a0f19;
+    --color-field-border: #2c3956;
+    --color-focus-ring: #4fb2ff;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 35%);
+    --shadow: 0 1px 3px 0 rgb(0 0 0 / 45%), 0 1px 2px 0 rgb(0 0 0 / 35%);
+    --shadow-md: 0 6px 12px -2px rgb(0 0 0 / 45%), 0 2px 4px -1px rgb(0 0 0 / 35%);
+    --shadow-lg: 0 16px 28px -6px rgb(0 0 0 / 50%), 0 4px 8px -2px rgb(0 0 0 / 35%);
 }
 
 /* Dark Mode - Utility Class Overrides */
 [data-theme="dark"] .bg-white { background-color: var(--color-surface); }
-[data-theme="dark"] .bg-gray-50 { background-color: var(--color-background); }
-[data-theme="dark"] .bg-gray-100 { background-color: var(--color-surface); }
+[data-theme="dark"] .bg-gray-50 { background-color: var(--color-surface-2); }
+[data-theme="dark"] .bg-gray-100 { background-color: var(--color-surface-2); }
 [data-theme="dark"] .bg-gray-200 { background-color: var(--color-border); }
 
 [data-theme="dark"] .text-gray-900 { color: var(--color-text-primary); }
@@ -83,12 +99,12 @@
 [data-theme="dark"] .text-red-600 { color: var(--color-error); }
 
 [data-theme="dark"] .border-gray-200 { border-color: var(--color-border); }
-[data-theme="dark"] .border-gray-300 { border-color: #4b5563; }
+[data-theme="dark"] .border-gray-300 { border-color: #2c3956; }
 
 [data-theme="dark"] .hover\:bg-gray-50:hover { background-color: var(--color-border); }
-[data-theme="dark"] .hover\:bg-gray-200:hover { background-color: #4b5563; }
+[data-theme="dark"] .hover\:bg-gray-200:hover { background-color: #2c3956; }
 [data-theme="dark"] .hover\:text-gray-700:hover { color: #e5e7eb; }
-[data-theme="dark"] .hover\:border-gray-300:hover { border-color: #6b7280; }
+[data-theme="dark"] .hover\:border-gray-300:hover { border-color: #44526f; }
 [data-theme="dark"] .bg-red-100 { background-color: #450a0a; }
 [data-theme="dark"] .bg-yellow-100 { background-color: #422006; }
 [data-theme="dark"] .bg-green-100 { background-color: #022c22; }
@@ -105,7 +121,7 @@ html {
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     line-height: 1.6;
     color: var(--color-text-primary);
     background-color: var(--color-background);
@@ -150,11 +166,11 @@ code {
 }
 
 ::selection {
-    background-color: rgb(37 99 235 / 25%);
+    background-color: rgb(29 114 200 / 22%);
 }
 
 [data-theme="dark"] ::selection {
-    background-color: rgb(96 165 250 / 35%);
+    background-color: rgb(79 178 255 / 35%);
 }
 
 html {
@@ -162,7 +178,7 @@ html {
 }
 
 html[data-theme="dark"] {
-    scrollbar-color: #4b5563 transparent;
+    scrollbar-color: #2c3956 transparent;
 }
 
 .skip-link {
@@ -885,82 +901,6 @@ button.bg-white {
     }
 }
 
-/* Enhanced Navigation Tab Styles */
-.nav-tab {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    padding: 0.5rem 0.25rem;
-    border-bottom-width: 2px;
-    border-bottom-style: solid;
-    border-bottom-color: transparent;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1.5;
-    color: var(--color-text-secondary);
-    white-space: nowrap;
-    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-    cursor: pointer;
-    background-color: transparent;
-    border-top: none;
-    border-left: none;
-    border-right: none;
-}
-
-.nav-tab i {
-    transition: color 0.15s ease;
-    margin-right: 0.5rem;
-}
-
-/* Inactive state - improved contrast */
-.nav-tab:not(.nav-tab-active) {
-    color: var(--color-text-secondary);
-}
-
-.nav-tab:not(.nav-tab-active) i {
-    color: var(--color-text-secondary);
-}
-
-/* Hover state - enhanced visibility */
-.nav-tab:not(.nav-tab-active):hover {
-    color: var(--color-text-primary);
-    background-color: var(--color-border-light);
-    border-bottom-color: var(--color-border);
-}
-
-.nav-tab:not(.nav-tab-active):hover i {
-    color: var(--color-text-primary);
-}
-
-/* Active state - prominent with gradient background */
-.nav-tab-active {
-    color: var(--color-primary-hover);
-    font-weight: 600;
-    border-bottom-width: 3px;
-    border-bottom-color: var(--color-primary);
-    background: linear-gradient(135deg, rgb(37 99 235 / 10%) 0%, rgb(59 130 246 / 5%) 100%);
-    box-shadow: 0 2px 4px rgb(37 99 235 / 10%);
-}
-
-.nav-tab-active i {
-    color: #1d4ed8; /* text-blue-700 */
-}
-
-/* Responsive padding adjustments */
-@media (min-width: 1024px) {
-    .nav-tab {
-        padding-left: 0.5rem;
-        padding-right: 0.5rem;
-    }
-}
-
-@media (min-width: 1280px) {
-    .nav-tab {
-        padding-left: 0.75rem;
-        padding-right: 0.75rem;
-    }
-}
-
 /* ==========================================================
    Dark Mode - Component Overrides
    ========================================================== */
@@ -982,38 +922,9 @@ button.bg-white {
     color: var(--color-text-primary) !important;
 }
 
-/* Nav tabs */
-[data-theme="dark"] .nav-tab:not(.nav-tab-active) {
-    color: var(--color-text-secondary);
-}
-
-[data-theme="dark"] .nav-tab:not(.nav-tab-active) i {
-    color: var(--color-text-secondary);
-}
-
-[data-theme="dark"] .nav-tab:not(.nav-tab-active):hover {
-    color: var(--color-text-primary);
-    background-color: var(--color-border);
-    border-bottom-color: #6b7280;
-}
-
-[data-theme="dark"] .nav-tab:not(.nav-tab-active):hover i {
-    color: var(--color-text-primary);
-}
-
-[data-theme="dark"] .nav-tab-active {
-    color: #93c5fd;
-    border-bottom-color: #3b82f6;
-    background: linear-gradient(135deg, rgb(59 130 246 / 15%) 0%, rgb(59 130 246 / 5%) 100%);
-}
-
-[data-theme="dark"] .nav-tab-active i {
-    color: #93c5fd;
-}
-
 /* Section header */
 [data-theme="dark"] .section-header {
-    background: linear-gradient(135deg, rgb(31 41 55 / 90%) 0%, rgb(17 24 39 / 90%) 100%);
+    background: linear-gradient(135deg, rgb(15 21 33 / 90%) 0%, rgb(10 14 22 / 90%) 100%);
 }
 
 /* Status indicators */
@@ -1043,23 +954,23 @@ button.bg-white {
 }
 
 [data-theme="dark"] ::-webkit-scrollbar-thumb {
-    background: #4b5563;
+    background: #2c3956;
 }
 
 [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-    background: #6b7280;
+    background: #44526f;
 }
 
 /* Log panel - slightly deeper than surface for contrast */
 [data-theme="dark"] #logs-container {
-    background-color: #0f1623;
+    background-color: #080c13;
     border-color: var(--color-border);
 }
 
 [data-theme="dark"] #logs-display,
 [data-theme="dark"] #logs-loading,
 [data-theme="dark"] #logs-empty {
-    background-color: #0f1623;
+    background-color: #080c13;
 }
 
 /* Warning/info boxes used in various partials */
@@ -1068,10 +979,10 @@ button.bg-white {
 [data-theme="dark"] .text-yellow-800 { color: #fcd34d; }
 [data-theme="dark"] .text-yellow-700 { color: #fbbf24; }
 [data-theme="dark"] .text-yellow-600 { color: #fbbf24; }
-[data-theme="dark"] .bg-blue-50 { background-color: #1e3a5f; }
-[data-theme="dark"] .border-blue-200 { border-color: #1e40af; }
-[data-theme="dark"] .text-blue-800 { color: #93c5fd; }
-[data-theme="dark"] .text-blue-700 { color: #93c5fd; }
+[data-theme="dark"] .bg-blue-50 { background-color: #12304d; }
+[data-theme="dark"] .border-blue-200 { border-color: #1f4d80; }
+[data-theme="dark"] .text-blue-800 { color: #9fd3ff; }
+[data-theme="dark"] .text-blue-700 { color: #9fd3ff; }
 [data-theme="dark"] .bg-red-50 { background-color: #450a0a; }
 [data-theme="dark"] .border-red-200 { border-color: #7f1d1d; }
 [data-theme="dark"] .text-red-800 { color: #fca5a5; }
@@ -1084,16 +995,16 @@ button.bg-white {
 /* Dark theme for the generated color utilities */
 [data-theme="dark"] .bg-amber-100 { background-color: rgb(245 158 11 / 18%); }
 [data-theme="dark"] .bg-amber-50 { background-color: rgb(245 158 11 / 12%); }
-[data-theme="dark"] .bg-blue-100 { background-color: rgb(59 130 246 / 18%); }
-[data-theme="dark"] .bg-gray-300 { background-color: #4b5563; }
-[data-theme="dark"] .bg-gray-400 { background-color: #6b7280; }
+[data-theme="dark"] .bg-blue-100 { background-color: rgb(79 178 255 / 18%); }
+[data-theme="dark"] .bg-gray-300 { background-color: #2c3956; }
+[data-theme="dark"] .bg-gray-400 { background-color: #44526f; }
 [data-theme="dark"] .bg-purple-100 { background-color: rgb(168 85 247 / 18%); }
 [data-theme="dark"] .bg-purple-50 { background-color: rgb(168 85 247 / 12%); }
 [data-theme="dark"] .border-amber-200 { border-color: rgb(245 158 11 / 40%); }
 [data-theme="dark"] .border-amber-300 { border-color: rgb(245 158 11 / 55%); }
-[data-theme="dark"] .border-blue-300 { border-color: rgb(59 130 246 / 55%); }
+[data-theme="dark"] .border-blue-300 { border-color: rgb(79 178 255 / 55%); }
 [data-theme="dark"] .border-gray-100 { border-color: var(--color-border); }
-[data-theme="dark"] .border-gray-400 { border-color: #6b7280; }
+[data-theme="dark"] .border-gray-400 { border-color: #44526f; }
 [data-theme="dark"] .border-purple-200 { border-color: rgb(168 85 247 / 40%); }
 [data-theme="dark"] .border-red-300 { border-color: rgb(239 68 68 / 55%); }
 [data-theme="dark"] .border-yellow-300 { border-color: rgb(234 179 8 / 55%); }
@@ -1105,9 +1016,9 @@ button.bg-white {
 [data-theme="dark"] .text-amber-800 { color: #fcd34d; }
 [data-theme="dark"] .text-amber-900 { color: #fcd34d; }
 [data-theme="dark"] .text-black { color: var(--color-text-primary); }
-[data-theme="dark"] .text-blue-500 { color: #60a5fa; }
-[data-theme="dark"] .text-blue-600 { color: #93c5fd; }
-[data-theme="dark"] .text-blue-900 { color: #93c5fd; }
+[data-theme="dark"] .text-blue-500 { color: #6bbcff; }
+[data-theme="dark"] .text-blue-600 { color: #9fd3ff; }
+[data-theme="dark"] .text-blue-900 { color: #9fd3ff; }
 [data-theme="dark"] .text-gray-700 { color: var(--color-text-secondary); }
 [data-theme="dark"] .text-gray-800 { color: var(--color-text-primary); }
 [data-theme="dark"] .text-green-500 { color: #4ade80; }
@@ -1119,20 +1030,20 @@ button.bg-white {
 [data-theme="dark"] .text-red-900 { color: #fca5a5; }
 [data-theme="dark"] .text-yellow-500 { color: #facc15; }
 [data-theme="dark"] .text-yellow-900 { color: #fde047; }
-[data-theme="dark"] .disabled\:bg-gray-400:disabled { background-color: #6b7280; }
-[data-theme="dark"] .file\:bg-blue-50::file-selector-button { background-color: rgb(59 130 246 / 12%); }
-[data-theme="dark"] .file\:text-blue-700::file-selector-button { color: #93c5fd; }
+[data-theme="dark"] .disabled\:bg-gray-400:disabled { background-color: #44526f; }
+[data-theme="dark"] .file\:bg-blue-50::file-selector-button { background-color: rgb(79 178 255 / 12%); }
+[data-theme="dark"] .file\:text-blue-700::file-selector-button { color: #9fd3ff; }
 [data-theme="dark"] .hover\:bg-amber-50:hover { background-color: rgb(245 158 11 / 12%); }
-[data-theme="dark"] .hover\:bg-blue-100:hover { background-color: rgb(59 130 246 / 18%); }
-[data-theme="dark"] .hover\:bg-blue-50:hover { background-color: rgb(59 130 246 / 12%); }
+[data-theme="dark"] .hover\:bg-blue-100:hover { background-color: rgb(79 178 255 / 18%); }
+[data-theme="dark"] .hover\:bg-blue-50:hover { background-color: rgb(79 178 255 / 12%); }
 [data-theme="dark"] .hover\:bg-gray-100:hover { background-color: var(--color-border); }
-[data-theme="dark"] .hover\:bg-gray-300:hover { background-color: #4b5563; }
-[data-theme="dark"] .hover\:bg-gray-400:hover { background-color: #6b7280; }
+[data-theme="dark"] .hover\:bg-gray-300:hover { background-color: #2c3956; }
+[data-theme="dark"] .hover\:bg-gray-400:hover { background-color: #44526f; }
 [data-theme="dark"] .hover\:bg-red-50:hover { background-color: rgb(239 68 68 / 12%); }
-[data-theme="dark"] .hover\:file\:bg-blue-100::file-selector-button:hover { background-color: rgb(59 130 246 / 18%); }
-[data-theme="dark"] .hover\:text-blue-600:hover { color: #bfdbfe; }
-[data-theme="dark"] .hover\:text-blue-700:hover { color: #bfdbfe; }
-[data-theme="dark"] .hover\:text-blue-800:hover { color: #bfdbfe; }
+[data-theme="dark"] .hover\:file\:bg-blue-100::file-selector-button:hover { background-color: rgb(79 178 255 / 18%); }
+[data-theme="dark"] .hover\:text-blue-600:hover { color: #cfe8ff; }
+[data-theme="dark"] .hover\:text-blue-700:hover { color: #cfe8ff; }
+[data-theme="dark"] .hover\:text-blue-800:hover { color: #cfe8ff; }
 [data-theme="dark"] .hover\:text-gray-600:hover { color: var(--color-text-tertiary); }
 [data-theme="dark"] .hover\:text-gray-900:hover { color: var(--color-text-primary); }
 [data-theme="dark"] .hover\:text-red-600:hover { color: #fecaca; }
@@ -1188,18 +1099,18 @@ button.bg-white {
 }
 
 [data-theme="dark"] .update-banner {
-    background-color: #1e293b;
-    border-color: #334155;
-    color: #93c5fd;
+    background-color: #101a2b;
+    border-color: #232d42;
+    color: #9fd3ff;
 }
 [data-theme="dark"] .update-banner-action {
-    background-color: #2563eb;
+    background-color: #2f8fe0;
 }
 [data-theme="dark"] .update-banner-action:hover {
-    background-color: #3b82f6;
+    background-color: #4fb2ff;
 }
 [data-theme="dark"] .update-banner-dismiss {
-    color: #93c5fd;
+    color: #9fd3ff;
 }
 
 /* Installed-plugin "Update" button when a newer version is published.
@@ -1448,4 +1359,530 @@ progress {
     .btn:hover {
         transform: none;
     }
+}
+
+
+/* ==========================================================================
+   Redesign layer: shell, navigation, panels, buttons.
+   Components are named classes rather than long utility strings, so a page
+   reads as "panel / page-head / action-bar" and both themes come from the
+   tokens above. Utilities still work alongside.
+   ========================================================================== */
+:root {
+    --btn-gradient: linear-gradient(135deg, #2a7fd4, #1759a8);
+    --nav-active-bg: rgb(29 114 200 / 10%);
+    --header-bg: rgb(255 255 255 / 90%);
+}
+[data-theme="dark"] {
+    --btn-gradient: linear-gradient(135deg, #4fb2ff, #2f8fe0);
+    --nav-active-bg: rgb(79 178 255 / 13%);
+    --header-bg: rgb(10 14 22 / 86%);
+}
+
+body {
+    min-height: 100vh;
+    background-color: var(--color-background);
+}
+[data-theme="dark"] body {
+    background-image:
+        radial-gradient(900px 520px at 12% -8%, rgb(79 178 255 / 9%), transparent 62%),
+        radial-gradient(800px 480px at 92% -4%, rgb(255 122 217 / 7%), transparent 58%);
+    background-attachment: fixed;
+}
+
+/* Header: one quiet bar that stays put. */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: var(--header-bg);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: none;
+}
+[data-theme="dark"] header.app-header { background-color: var(--header-bg); }
+.brand-mark {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-right: 0.5rem;
+    border-radius: 0.5rem;
+    flex-shrink: 0;
+}
+.app-title {
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+/* ----- Page shell: sidebar + content from md up ------------------------- */
+@media (min-width: 768px) {
+    .app-main {
+        display: grid;
+        grid-template-columns: 13.5rem minmax(0, 1fr);
+        column-gap: 1.75rem;
+        align-items: start;
+    }
+    .app-main > #site-nav {
+        grid-column: 1;
+        grid-row: 1;
+        position: sticky;
+        top: 4.75rem;
+        max-height: calc(100vh - 5.5rem);
+        overflow-y: auto;
+        padding: 0 0.25rem 1rem 0;
+        scrollbar-width: thin;
+    }
+    .app-main > #tab-content {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+    }
+}
+@media (min-width: 1280px) {
+    .app-main { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2.25rem; }
+}
+
+/* ----- Navigation ------------------------------------------------------- */
+.nav-group { margin-bottom: 1.15rem; }
+.nav-group:last-child { margin-bottom: 0; }
+.nav-group-label {
+    padding: 0 0.75rem;
+    margin-bottom: 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+}
+.nav-list { display: flex; flex-direction: column; gap: 2px; }
+
+.nav-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: transparent;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: left;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+.nav-tab i {
+    flex: none;
+    width: 1.1rem;
+    margin: 0;
+    text-align: center;
+    color: var(--color-text-tertiary);
+    transition: color 0.15s ease;
+}
+.nav-tab:not(.nav-tab-active):hover {
+    color: var(--color-text-primary);
+    background-color: var(--color-surface-2);
+}
+.nav-tab:not(.nav-tab-active):hover i { color: var(--color-text-secondary); }
+.nav-tab-active {
+    color: var(--color-text-primary);
+    font-weight: 600;
+    background-color: var(--nav-active-bg);
+}
+.nav-tab-active i { color: var(--color-primary); }
+.nav-tab-active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--brand-gradient);
+}
+
+/* ----- Panels and page headings ----------------------------------------- */
+.panel {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sm);
+}
+.panel-inset {
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+}
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border);
+}
+.page-head h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+.page-head p {
+    margin: 0.2rem 0 0;
+    font-size: 0.875rem;
+    color: var(--color-text-tertiary);
+}
+.section-title {
+    margin: 0 0 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+}
+
+/* ----- Buttons: the primary action gets the brand blue ------------------- */
+:is(button, a, .btn).bg-blue-600 {
+    background-image: var(--btn-gradient);
+    background-color: var(--color-primary);
+    color: var(--color-on-brand);
+}
+:is(button, a, .btn).bg-blue-600:hover { filter: brightness(1.08); }
+:is(button, a, .btn).bg-blue-600 :is(i, svg) { color: inherit; }
+:is(button, a, .btn).bg-blue-600:disabled { filter: none; }
+.update-banner-action { background-image: var(--btn-gradient); color: var(--color-on-brand); }
+
+/* ----- Overview ---------------------------------------------------------- */
+.ov-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1100px) {
+    .ov-grid { grid-template-columns: minmax(0, 1fr) 19.5rem; align-items: start; }
+}
+.ov-side { display: flex; flex-direction: column; gap: 1rem; }
+.ov-version {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 0.75rem;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+}
+.ov-version-icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+    border-radius: 0.6rem;
+    background-color: var(--color-info-bg);
+    color: var(--color-info);
+}
+.ov-version dt {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+}
+.ov-version dd { margin: 0; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.ov-actions { display: grid; gap: 0.4rem; }
+.ov-group + .ov-group { margin-top: 1rem; }
+
+.ov-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.65rem;
+    background-color: var(--color-surface-2);
+    color: var(--color-text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+.ov-btn i { flex: none; width: 1.1rem; text-align: center; color: var(--color-text-tertiary); }
+.ov-btn:hover { border-color: var(--color-primary); }
+.ov-btn:hover i { color: var(--color-primary); }
+.ov-btn.is-primary {
+    border-color: transparent;
+    background-image: var(--btn-gradient);
+    background-color: var(--color-primary);
+    color: var(--color-on-brand);
+}
+.ov-btn.is-primary i, .ov-btn.is-primary:hover i { color: inherit; }
+.ov-btn.is-primary:hover { filter: brightness(1.08); }
+.ov-btn.is-danger { color: var(--color-error); }
+.ov-btn.is-danger i { color: var(--color-error); }
+.ov-btn.is-danger:hover { border-color: var(--color-error); }
+.ov-btn.is-warn i { color: var(--color-warning); }
+.ov-btn.is-warn:hover { border-color: var(--color-warning); }
+
+.preview-frame {
+    position: relative;
+    overflow-x: auto;
+    padding: 1.25rem;
+    border-radius: 0.85rem;
+    border: 1px solid #1d2840;
+    background-color: #05070c;
+    background-image: radial-gradient(circle at 50% 0%, rgb(79 178 255 / 8%), transparent 70%);
+}
+.preview-frame #displayPlaceholder { color: #8995a8; }
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: var(--color-surface-2);
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+.chip:hover { border-color: var(--color-primary); }
+.chip input[type="range"] { accent-color: var(--color-primary); }
+
+/* Getting-started card: a gradient hairline instead of a blue box. */
+.gs-card {
+    position: relative;
+    margin-bottom: 1.25rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+.gs-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    background: var(--brand-gradient);
+}
+.gs-card .gs-item { display: flex; align-items: center; padding: 0.25rem 0; color: var(--color-text-secondary); font-size: 0.875rem; }
+.gs-card .gs-item:hover { color: var(--color-text-primary); }
+
+/* ----- Plugin cards ------------------------------------------------------ */
+.plugin-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+.plugin-card:hover {
+    transform: none;
+    border-color: var(--brand-a);
+    box-shadow: var(--shadow-md);
+}
+.plugin-card .pc-name { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+.plugin-card .pc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    font-size: 0.78rem;
+    color: var(--color-text-tertiary);
+}
+.plugin-card .pc-meta span + span::before { content: "·"; margin-right: 0.6rem; color: var(--color-border); font-weight: 700; }
+.plugin-card .pc-desc {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.plugin-card .pc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
+}
+.plugin-card .pc-actions .pc-main { flex: 1 1 100%; justify-content: center; }
+.plugin-card .pc-actions .pc-sub { flex: 1 1 0; justify-content: center; }
+.pc-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.55rem;
+    background-color: var(--color-surface-2);
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.pc-sub:hover { border-color: var(--color-primary); color: var(--color-text-primary); }
+.pc-sub.is-danger:hover { border-color: var(--color-error); color: var(--color-error); }
+.pc-sub.is-update { border-color: var(--color-primary); color: var(--color-primary); }
+
+/* The enable switch: one compact pill. togglePlugin() (plugins_manager.js) edits this markup by its class names
+   and swaps bg-/border- colour classes on it, so the structure stays and only the look changes. */
+.plugin-card input.peer + div {
+    gap: 0.4rem;
+    padding: 0.2rem 0.65rem 0.2rem 0.25rem;
+    border-width: 1px;
+    border-radius: 999px;
+    box-shadow: none;
+}
+.plugin-card input.peer + div:hover { box-shadow: none; transform: none; }
+.plugin-card input.peer + div > .relative {
+    width: 2.6rem;
+    height: 1.4rem;
+    box-shadow: none;
+}
+.plugin-card input.peer + div > .relative > .absolute {
+    top: 2px;
+    left: 2px;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-width: 0;
+}
+.plugin-card input.peer + div > .relative > .absolute i { display: none; }
+.plugin-card input.peer + div > .relative > .translate-x-full { transform: translateX(1.2rem); }
+.plugin-card [id^="toggle-label-"] i { display: none; }
+.plugin-card [id^="toggle-label-"] { font-size: 0.78rem; font-weight: 600; }
+
+/* ----- Plugin page: action bar ------------------------------------------ */
+.action-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin: 1.5rem -1.5rem -1.5rem;
+    padding: 0.85rem 1.5rem;
+    border-top: 1px solid var(--color-border);
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    background-color: var(--header-bg);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+.action-bar .spacer { flex: 1 1 auto; }
+
+/* Plugin nav: the list grows with every installed plugin, so it scrolls inside its group instead of pushing the
+   Settings groups off the screen. */
+#plugin-tabs-row .nav-list {
+    max-height: 15.5rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding-right: 2px;
+}
+@media (max-width: 767.98px) {
+    #plugin-tabs-row .nav-list { max-height: none; overflow: visible; }
+}
+.ov-grid--solo { grid-template-columns: minmax(0, 1fr) !important; }
+
+/* Plugin card grids fill the width they are given (the sidebar already took some) rather than jumping between
+   fixed column counts. */
+.plugin-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+}
+
+/* Quiet button: secondary actions that should not compete with the primary one. */
+.btn-quiet {
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-2);
+    color: var(--color-text-primary);
+}
+.btn-quiet:hover { border-color: var(--color-primary); opacity: 1; }
+
+.plugin-card .pc-name { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+.plugin-card .pc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.55rem;
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+    color: var(--color-text-tertiary);
+}
+.plugin-card .pc-meta span + span::before { content: "·"; margin-right: 0.55rem; font-weight: 700; opacity: 0.6; }
+
+.btn-danger-quiet:hover { border-color: var(--color-error); color: var(--color-error); }
+.page-head .chip { padding: 0.45rem 0.8rem; }
+
+/* Card action buttons never wrap their label; a full-width one (Configure, Open Portal) spans the row. */
+.pc-sub { white-space: nowrap; }
+.plugin-card .pc-actions .pc-sub.pc-main { flex: 1 1 100%; }
+.plugin-card .pc-actions .pc-sub { min-width: 0; }
+
+/* Tags are a hint, not a headline: outlined and quiet so the status badges stay the loud ones. */
+.plugin-card .badge-accent {
+    background-color: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-tertiary);
+    font-weight: 500;
+}
+
+/* Plugin config fields use .form-input (never defined before): give them the same look as .form-control. */
+:where(.form-input, .form-select, .form-textarea) {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-field-border);
+    background-color: var(--color-field-bg);
+    color: var(--color-text-primary);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--color-primary);
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 1px;
+}
+
+/* A plugin's long description would push the whole form down: keep three lines. */
+.page-head p.clamp-3, .page-head .min-w-0 > p {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Narrow screens: Save takes its own full row on top, the secondary actions share the row below, and the right
+   edge stays clear of the floating preview button. */
+@media (max-width: 639px) {
+    .action-bar {
+        margin: 1.25rem -1.5rem -1.5rem;
+        padding: 0.75rem 4.5rem 0.75rem 1rem;
+    }
+    .action-bar .spacer { display: none; }
+    .action-bar > button[type="submit"] { order: -1; flex: 1 1 100%; justify-content: center; }
+    .action-bar > .btn-quiet { flex: 1 1 0; min-width: 0; justify-content: center; padding-left: 0.5rem; padding-right: 0.5rem; }
+    .page-head > .flex { width: 100%; }
+}
+
+/* The save spinner takes no room (or ghost opacity) until htmx is actually saving. */
+.action-bar .htmx-indicator:not(.htmx-request) { display: none; }
+
+/* Plugin page body: info column beside the settings from lg up, stacked below. */
+.plugin-cfg-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) {
+    .plugin-cfg-grid { grid-template-columns: 17rem minmax(0, 1fr); }
 }

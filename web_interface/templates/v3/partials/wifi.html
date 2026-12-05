@@ -1,5 +1,5 @@
 {% import 'v3/partials/_macros.html' as ui %}
-<div class="bg-white rounded-lg shadow p-6" x-data="wifiSetup()" x-init="init(); loadStatus()">
+<div class="panel p-6" x-data="wifiSetup()" x-init="init(); loadStatus()">
     <!-- Captive Portal Banner (shown when AP mode is active) -->
     <div x-show="status.ap_mode_active" 
          class="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg"
@@ -17,11 +17,13 @@
         </div>
     </div>
 
-    <div class="border-b border-gray-200 pb-4 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900">
+    <div class="page-head">
+        <div>
+            <h2>
             <i class="fas fa-wifi mr-2"></i>WiFi Setup
         </h2>
-        <p class="mt-1 text-sm text-gray-600">Configure WiFi connection for your Raspberry Pi. Access point mode will automatically activate when no WiFi connection is detected.</p>
+            <p>Configure WiFi connection for your Raspberry Pi. Access point mode will automatically activate when no WiFi connection is detected.</p>
+        </div>
     </div>
 
     {{ ui.settings_filter('Filter WiFi settings…') }}

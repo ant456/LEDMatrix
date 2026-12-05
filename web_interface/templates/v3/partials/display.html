@@ -1,8 +1,10 @@
 {% import 'v3/partials/_macros.html' as ui %}
-<div class="bg-white rounded-lg shadow p-6" data-page="display">
-    <div class="border-b border-gray-200 pb-4 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900">Display Settings</h2>
-        <p class="mt-1 text-sm text-gray-600">Configure LED matrix hardware settings and display options.</p>
+<div class="panel p-6" data-page="display">
+    <div class="page-head">
+        <div>
+            <h2>Display Settings</h2>
+            <p>Configure LED matrix hardware settings and display options.</p>
+        </div>
     </div>
 
     {{ ui.settings_filter('Filter display settings…') }}
@@ -45,7 +47,7 @@
         <input type="hidden" name="__form_section" value="display">
 
         <!-- Hardware Settings -->
-        <div class="bg-gray-50 rounded-lg p-4">
+        <div class="panel-inset p-4">
             <h3 class="text-md font-medium text-gray-900 mb-4">Hardware Configuration</h3>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 gap-4 mb-4">
@@ -327,7 +329,7 @@
             </div>
 
         <!-- Display Options -->
-        <div class="bg-gray-50 rounded-lg p-4">
+        <div class="panel-inset p-4">
             <h3 class="text-md font-medium text-gray-900 mb-4">Display Options</h3>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -403,7 +405,7 @@
         </div>
 
         <!-- Vegas Scroll Mode Settings -->
-        <div class="bg-gray-50 rounded-lg p-4 mt-6">
+        <div class="panel-inset p-4 mt-6">
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h3 id="vegas_scroll_label" class="text-md font-medium text-gray-900">
@@ -738,7 +740,7 @@ With this off a live game takes over the whole display with the full-screen scor
         </div>
 
         <!-- Double-Sided Display -->
-        <div class="bg-gray-50 rounded-lg p-4">
+        <div class="panel-inset p-4">
             <h3 class="text-md font-medium text-gray-900 mb-1">Double-Sided Display</h3>
             <p class="text-sm text-gray-600 mb-4">Show the same content on every panel in the chain &mdash; e.g. two 64&times;32 panels mirrored, or four panels as two identical screens. Rendered once and duplicated, so it adds no extra CPU. Takes effect after a display restart.</p>
 
@@ -784,7 +786,7 @@ With this off a live game takes over the whole display with the full-screen scor
 
 
         <!-- Multi-Display Sync Settings -->
-        <div class="bg-gray-50 rounded-lg p-4 mt-6">
+        <div class="panel-inset p-4 mt-6">
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h3 class="text-md font-medium text-gray-900">

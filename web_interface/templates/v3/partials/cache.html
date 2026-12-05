@@ -1,10 +1,12 @@
 {# No inline script: static/v3/js/pages/cache.js runs this page. The page
    registry (static/v3/js/core/registry.js) starts it when this root appears
    and stops it when the partial is swapped away. #}
-<div class="bg-white rounded-lg shadow p-6" data-page="cache">
-    <div class="border-b border-gray-200 pb-4 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900">Cache Management</h2>
-        <p class="mt-1 text-sm text-gray-600">View and manage cached API responses. Cache files help reduce API calls and improve performance.</p>
+<div class="panel p-6" data-page="cache">
+    <div class="page-head">
+        <div>
+            <h2>Cache Management</h2>
+            <p>View and manage cached API responses. Cache files help reduce API calls and improve performance.</p>
+        </div>
     </div>
 
     <!-- Cache Info -->

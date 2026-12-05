@@ -1,23 +1,21 @@
-<div class="bg-white rounded-lg shadow-md p-6" data-plugins-loaded="true">
-    <div class="section-header">
-        <h2 class="text-xl font-bold text-gray-900 mb-1">Plugin Management</h2>
-        <p class="text-sm text-gray-600">Manage installed plugins, configure settings, and browse the plugin store.</p>
-    </div>
-
-    <!-- Plugin Controls -->
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div class="flex flex-wrap items-center gap-2 sm:gap-4">
-            <button type="button" id="refresh-plugins-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
-                <i class="fas fa-sync-alt mr-2"></i>Refresh Plugins
+<div class="panel p-6" data-plugins-loaded="true">
+    <div class="page-head">
+        <div>
+            <h2>Plugin Manager</h2>
+            <p>Install, enable and configure plugins. Open one from the sidebar to change its settings.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="refresh-plugins-btn" class="btn btn-quiet">
+                <i class="fas fa-sync-alt mr-2"></i>Refresh
             </button>
-            {% if not guest_cannot_manage_plugins %}
-            <button type="button" id="update-all-plugins-btn" class="btn bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md flex items-center">
-                <i class="fas fa-cloud-download-alt mr-2"></i>Check &amp; Update All
+            {% if not guest_view %}
+            <button type="button" id="restart-display-btn" class="btn btn-quiet">
+                <i class="fas fa-redo mr-2"></i>Restart Display
             </button>
             {% endif %}
-            {% if not guest_view %}
-            <button type="button" id="restart-display-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
-                <i class="fas fa-redo mr-2"></i>Restart Display
+            {% if not guest_cannot_manage_plugins %}
+            <button type="button" id="update-all-plugins-btn" class="btn bg-blue-600 text-white">
+                <i class="fas fa-cloud-download-alt mr-2"></i>Check &amp; Update All
             </button>
             {% endif %}
         </div>
@@ -27,15 +25,15 @@
     <div class="space-y-8">
         <!-- Installed Plugins Section (Always visible at top) -->
         <div id="installed-plugins-section" class="mb-8">
-            <div class="flex items-center justify-between mb-5 pb-3 border-b border-gray-200">
+            <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
-                    <h3 class="text-lg font-bold text-gray-900">Installed Plugins</h3>
+                    <h3 class="text-base font-bold text-gray-900">Installed Plugins</h3>
                     <span id="installed-count" class="text-sm text-gray-500 font-medium">0 installed</span>
                 </div>
             </div>
 
             <!-- Search / Filter / Sort Bar -->
-            <div id="installed-filter-bar" class="flex flex-wrap items-center gap-3 mb-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
+            <div id="installed-filter-bar" class="flex flex-wrap items-center gap-3 mb-4 p-3 panel-inset">
                 <!-- Search -->
                 <div class="relative flex-1 min-w-[12rem]">
                     <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none" aria-hidden="true"></i>
@@ -86,7 +84,7 @@
             </div>
 
             <div id="installed-plugins-content" class="block">
-                <div id="installed-plugins-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                <div id="installed-plugins-grid" class="plugin-grid">
                     <!-- Skeleton cards shown while installed plugins load -->
                     <div class="installed-skeleton plugin-card animate-pulse">
                         <div class="flex items-start justify-between mb-4">
@@ -139,9 +137,9 @@
 
         <!-- Plugin Store Section (Always visible at bottom) -->
         <div id="plugin-store-section" class="border-t border-gray-200 pt-8 mt-8">
-            <div class="flex items-center justify-between mb-5 pb-3 border-b border-gray-200">
+            <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
-                    <h3 class="text-lg font-bold text-gray-900">Plugin Store</h3>
+                    <h3 class="text-base font-bold text-gray-900">Plugin Store</h3>
                     <span id="store-count" class="text-sm text-gray-500 font-medium">
                         <i class="fas fa-spinner fa-spin mr-1"></i>Loading...
                     </span>
@@ -261,7 +259,7 @@
             </div>
 
             <!-- Sort & Filter Bar -->
-            <div id="store-filter-bar" class="flex flex-wrap items-center gap-3 mb-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
+            <div id="store-filter-bar" class="flex flex-wrap items-center gap-3 mb-4 p-3 panel-inset">
                 <!-- Sort -->
                 <select id="store-sort" aria-label="Sort the Plugin Store" class="text-sm px-3 py-1.5 border border-gray-300 rounded-md bg-white">
                     <option value="a-z">A → Z</option>
@@ -300,10 +298,10 @@
                 </div>
             </div>
 
-            <div id="plugin-store-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+            <div id="plugin-store-grid" class="plugin-grid">
                 <!-- Loading skeleton — hidden by showStoreLoading(false) when data arrives -->
                 <div class="store-loading col-span-full">
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                    <div class="plugin-grid">
                         {% for _ in range(10) %}
                         <div class="plugin-card animate-pulse">
                             <div class="flex items-start justify-between mb-4">
@@ -338,9 +336,9 @@
         
         <!-- Starlark Apps Section (Tronbyte Community Apps) -->
         <div id="starlark-apps-section" class="border-t border-gray-200 pt-8 mt-8">
-            <div class="flex items-center justify-between mb-5 pb-3 border-b border-gray-200">
+            <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
-                    <h3 class="text-lg font-bold text-gray-900"><i class="fas fa-star text-yellow-500 mr-2"></i>Starlark Apps</h3>
+                    <h3 class="text-base font-bold text-gray-900"><i class="fas fa-star text-yellow-500 mr-2"></i>Starlark Apps</h3>
                     <span id="starlark-apps-count" class="text-sm text-gray-500 font-medium"></span>
                 </div>
                 <button id="toggle-starlark-section" class="text-sm text-blue-600 hover:text-blue-800 flex items-center font-medium transition-colors">
@@ -363,7 +361,7 @@
                 </div>
 
                 <!-- Sort & Filter Bar -->
-                <div id="starlark-filter-bar" class="flex flex-wrap items-center gap-3 mb-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                <div id="starlark-filter-bar" class="flex flex-wrap items-center gap-3 mb-4 p-3 panel-inset">
                     <!-- Sort -->
                     <select id="starlark-sort" aria-label="Sort Starlark apps" class="text-sm px-3 py-1.5 border border-gray-300 rounded-md bg-white">
                         <option value="a-z">A → Z</option>
@@ -407,7 +405,7 @@
                 </div>
 
                 <!-- Starlark Apps Grid -->
-                <div id="starlark-apps-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                <div id="starlark-apps-grid" class="plugin-grid">
                 </div>
 
                 <!-- Bottom Pagination -->
@@ -430,9 +428,9 @@
         {% if not guest_cannot_manage_plugins %}
         <!-- Install from GitHub URL Section (Separate section, always visible) -->
         <div class="border-t border-gray-200 pt-8 mt-8">
-            <div class="flex items-center justify-between mb-5 pb-3 border-b border-gray-200">
+            <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h3 class="text-lg font-bold text-gray-900">Install from GitHub</h3>
+                    <h3 class="text-base font-bold text-gray-900">Install from GitHub</h3>
                     <p class="text-sm text-gray-600 mt-1">Install plugins directly from GitHub repositories</p>
                 </div>
                 <button id="toggle-github-install" class="text-sm text-blue-600 hover:text-blue-800 flex items-center font-medium transition-colors">

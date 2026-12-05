@@ -1101,91 +1101,76 @@ function renderInstalledCards(plugins, total) {
 
         return `
         <div class="plugin-card">
-            <div class="mb-4">
-                <!-- Header row: only the name and badges share a line with the
-                     toggle, so the metadata and description below get the
-                     card's full width. -->
-                <div class="flex items-start justify-between gap-3 mb-2">
-                    <div class="flex items-center flex-wrap gap-2 min-w-0">
-                        <h4 class="font-semibold text-gray-900 text-base">${window.LEDEscape.html(plugin.name || plugin.id)}</h4>
-                        ${plugin.is_starlark_app ? '<span class="badge badge-warning"><i class="fas fa-star mr-1"></i>Starlark</span>' : ''}
-                        ${plugin.verified ? '<span class="badge badge-success"><i class="fas fa-check-circle mr-1"></i>Verified</span>' : ''}
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h4 class="pc-name">${window.LEDEscape.html(plugin.name || plugin.id)}</h4>
+                    <div class="pc-meta">
+                        <span>${window.LEDEscape.html(plugin.author || 'Unknown')}</span>
+                        ${plugin.version ? `<span>v${window.LEDEscape.html(plugin.version)}</span>` : ''}
+                        <span>${window.LEDEscape.html(plugin.category || 'General')}</span>
                     </div>
-                <!-- Toggle Switch in Top Right -->
-                <div class="flex-shrink-0">
-                    <label class="relative inline-flex items-center cursor-pointer group">
-                        <!-- input.peer must stay immediately before the visible pill:
-                             peer-focus:* only reaches a following sibling. -->
-                        <input type="checkbox"
-                               class="sr-only peer"
-                               role="switch"
-                               aria-label="Enable ${window.LEDEscape.attr(plugin.name || plugin.id)}"
-                               id="toggle-${escapedPluginId}"
-                               ${enabledBool ? 'checked' : ''}
-                               data-plugin-id="${escapedPluginId}"
-                               data-action="toggle">
-                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 transition-all duration-200 ${enabledBool ? 'bg-green-50 border-green-500' : 'bg-gray-50 border-gray-300'} hover:shadow-md group-hover:scale-105 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300" aria-hidden="true">
-                            <!-- Toggle Switch -->
-                            <div class="relative w-14 h-7 ${enabledBool ? 'bg-green-500' : 'bg-gray-300'} rounded-full transition-colors duration-200 ease-in-out shadow-inner">
-                                <div class="absolute top-[3px] left-[3px] bg-white ${enabledBool ? 'translate-x-full' : ''} border-2 ${enabledBool ? 'border-green-500' : 'border-gray-400'} rounded-full h-5 w-5 transition-all duration-200 ease-in-out shadow-sm flex items-center justify-center">
-                                    ${enabledBool ? '<i class="fas fa-check text-green-600 text-xs"></i>' : '<i class="fas fa-times text-gray-400 text-xs"></i>'}
-                                </div>
+                </div>
+                <!-- input.peer must stay immediately before the visible pill: peer-focus:* only reaches a
+                     following sibling. -->
+                <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+                    <input type="checkbox"
+                           class="sr-only peer"
+                           role="switch"
+                           aria-label="Enable ${window.LEDEscape.attr(plugin.name || plugin.id)}"
+                           id="toggle-${escapedPluginId}"
+                           ${enabledBool ? 'checked' : ''}
+                           data-plugin-id="${escapedPluginId}"
+                           data-action="toggle">
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 transition-all duration-200 ${enabledBool ? 'bg-green-50 border-green-500' : 'bg-gray-50 border-gray-300'} peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300" aria-hidden="true">
+                        <div class="relative w-14 h-7 ${enabledBool ? 'bg-green-500' : 'bg-gray-300'} rounded-full transition-colors duration-200 ease-in-out shadow-inner">
+                            <div class="absolute top-[3px] left-[3px] bg-white ${enabledBool ? 'translate-x-full' : ''} border-2 ${enabledBool ? 'border-green-500' : 'border-gray-400'} rounded-full h-5 w-5 transition-all duration-200 ease-in-out shadow-sm flex items-center justify-center">
+                                ${enabledBool ? '<i class="fas fa-check text-green-600 text-xs"></i>' : '<i class="fas fa-times text-gray-400 text-xs"></i>'}
                             </div>
-                            <!-- Label with Icon -->
-                            <span class="text-sm font-semibold ${enabledBool ? 'text-green-700' : 'text-gray-600'} flex items-center gap-1.5" id="toggle-label-${escapedPluginId}">
-                                ${enabledBool ? '<i class="fas fa-toggle-on text-green-600"></i>' : '<i class="fas fa-toggle-off text-gray-400"></i>'}
-                                <span>${enabledBool ? 'Enabled' : 'Disabled'}</span>
-                            </span>
                         </div>
-                    </label>
-                </div>
-                </div>
-                <div class="text-sm text-gray-600 space-y-1.5 mb-3">
-                    <p class="flex items-center"><i class="fas fa-user mr-2 text-gray-400 w-4"></i>${window.LEDEscape.html(plugin.author || 'Unknown')}</p>
-                    ${plugin.version ? `<p class="flex items-center flex-wrap gap-1.5"><i class="fas fa-tag mr-2 text-gray-400 w-4"></i>v${window.LEDEscape.html(plugin.version)}${plugin.update_available && plugin.latest_version ? `<span class="badge badge-info" title="Installed v${window.LEDEscape.attr(plugin.version)} → latest v${window.LEDEscape.attr(plugin.latest_version)}"><i class="fas fa-arrow-circle-up mr-1"></i>v${window.LEDEscape.html(plugin.latest_version)} available</span>` : ''}</p>` : ''}
-                    <p class="flex items-center"><i class="fas fa-folder mr-2 text-gray-400 w-4"></i>${window.LEDEscape.html(plugin.category || 'General')}</p>
-                </div>
-                <p class="text-sm text-gray-700 leading-relaxed">${window.LEDEscape.html(plugin.description || 'No description available')}</p>
+                        <span class="text-sm font-semibold ${enabledBool ? 'text-green-700' : 'text-gray-600'} flex items-center gap-1.5" id="toggle-label-${escapedPluginId}">
+                            ${enabledBool ? '<i class="fas fa-toggle-on text-green-600"></i>' : '<i class="fas fa-toggle-off text-gray-400"></i>'}
+                            <span>${enabledBool ? 'Enabled' : 'Disabled'}</span>
+                        </span>
+                    </div>
+                </label>
             </div>
 
-            <!-- Plugin Tags -->
-            ${plugin.tags && plugin.tags.length > 0 ? `
-                <div class="flex flex-wrap gap-1.5 mb-4">
-                    ${plugin.tags.map(tag => `<span class="badge badge-info">${window.LEDEscape.html(tag)}</span>`).join('')}
-                </div>
-            ` : ''}
+            <div class="flex flex-wrap items-center gap-1.5">
+                ${plugin.is_starlark_app ? '<span class="badge badge-warning"><i class="fas fa-star mr-1"></i>Starlark</span>' : ''}
+                ${plugin.verified ? '<span class="badge badge-success"><i class="fas fa-check-circle mr-1"></i>Verified</span>' : ''}
+                ${plugin.update_available && plugin.latest_version ? `<span class="badge badge-info" title="Installed v${window.LEDEscape.attr(plugin.version)} → latest v${window.LEDEscape.attr(plugin.latest_version)}"><i class="fas fa-arrow-circle-up mr-1"></i>v${window.LEDEscape.html(plugin.latest_version)} available</span>` : ''}
+                ${(plugin.tags || []).slice(0, 2).map(tag => `<span class="badge badge-accent">${window.LEDEscape.html(tag)}</span>`).join('')}
+            </div>
+
+            <p class="pc-desc">${window.LEDEscape.html(plugin.description || 'No description available')}</p>
 
             <!-- Plugin Actions -->
-            <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
-                <button class="btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-semibold"
-                        style="display: flex; width: 100%; justify-content: center;"
+            <div class="pc-actions">
+                <button class="btn bg-blue-600 text-white pc-main"
                         data-plugin-id="${escapedPluginId}"
                         data-action="configure">
                     <i class="fas fa-cog mr-2"></i>Configure
                 </button>
                 ${portalUrl ? `
-                <a class="btn bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-semibold"
-                   style="display: flex; width: 100%; justify-content: center; text-decoration: none;"
+                <a class="pc-sub pc-main"
+                   style="text-decoration: none;"
                    href="${window.LEDEscape.attr(portalUrl)}"
                    target="_blank" rel="noopener noreferrer"
                    title="This plugin runs its own web portal on port ${portalPort}">
-                    <i class="fas fa-external-link-alt mr-2"></i>Open Portal
+                    <i class="fas fa-external-link-alt"></i>Open Portal
                 </a>` : ''}
-                ${window.LEDMATRIX_GUEST_CANNOT_MANAGE ? '' : `<div style="display: flex; gap: 0.5rem;">
-                    <button class="btn ${plugin.update_available ? 'bg-blue-600 hover:bg-blue-700 plugin-update-available' : 'bg-yellow-600 hover:bg-yellow-700'} text-white px-4 py-2 rounded-md text-sm font-semibold"
-                            style="flex: 1;"
-                            data-plugin-id="${escapedPluginId}"
-                            data-action="update"
-                            title="${plugin.update_available && plugin.latest_version ? 'Update to v' + window.LEDEscape.attr(plugin.latest_version) : 'Reinstall the latest published version'}">
-                        <i class="fas ${plugin.update_available ? 'fa-arrow-circle-up' : 'fa-sync'} mr-2"></i>${plugin.update_available && plugin.latest_version ? 'Update to v' + window.LEDEscape.html(plugin.latest_version) : 'Update'}
-                    </button>
-                    <button class="btn bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-semibold"
-                            style="flex: 1;"
-                            data-plugin-id="${escapedPluginId}"
-                            data-action="uninstall">
-                        <i class="fas fa-trash mr-2"></i>Uninstall
-                    </button>
-                </div>`}
+                ${window.LEDMATRIX_GUEST_CANNOT_MANAGE ? '' : `
+                <button class="pc-sub ${plugin.update_available ? 'is-update plugin-update-available' : ''}"
+                        data-plugin-id="${escapedPluginId}"
+                        data-action="update"
+                        title="${plugin.update_available && plugin.latest_version ? 'Update to v' + window.LEDEscape.attr(plugin.latest_version) : 'Reinstall the latest published version'}">
+                    <i class="fas ${plugin.update_available ? 'fa-arrow-circle-up' : 'fa-sync'}"></i>${plugin.update_available && plugin.latest_version ? 'Update' : 'Reinstall'}
+                </button>
+                <button class="pc-sub is-danger"
+                        data-plugin-id="${escapedPluginId}"
+                        data-action="uninstall">
+                    <i class="fas fa-trash"></i>Uninstall
+                </button>`}
             </div>
         </div>
         `;

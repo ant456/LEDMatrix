@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="18.4"/>
+    </filter>
+  </defs>
+  <rect x="6.1" y="6.1" width="1011.7" height="1011.7" rx="230.0"
+        fill="#0a0e16" stroke="#1c2434" stroke-width="12.3"/>
+  <rect x="197.5" y="767.3" width="96.5" height="96.5" rx="24.1" fill="rgba(79,178,255,0.4)" filter="url(#glow)"/>
+  <rect x="277.4" y="634.2" width="114.1" height="114.1" rx="28.5" fill="rgba(108,168,248,0.4)" filter="url(#glow)"/>
+  <rect x="359.7" y="434.3" width="127.1" height="127.1" rx="31.8" fill="rgba(137,159,242,0.4)" filter="url(#glow)"/>
+  <rect x="446.1" y="307.7" width="131.8" height="131.8" rx="32.9" fill="rgba(167,150,236,0.4)" filter="url(#glow)"/>
+  <rect x="537.2" y="324.2" width="127.1" height="127.1" rx="31.8" fill="rgba(196,140,229,0.4)" filter="url(#glow)"/>
+  <rect x="632.4" y="414.1" width="114.1" height="114.1" rx="28.5" fill="rgba(225,131,223,0.4)" filter="url(#glow)"/>
+  <rect x="730.0" y="437.1" width="96.5" height="96.5" rx="24.1" fill="rgba(255,122,217,0.4)" filter="url(#glow)"/>
+  <rect x="217.4" y="787.1" width="56.8" height="56.8" rx="17.0" fill="rgba(79,178,255,1.0)"/>
+  <rect x="300.9" y="657.7" width="67.1" height="67.1" rx="20.1" fill="rgba(108,168,248,1.0)"/>
+  <rect x="385.9" y="460.4" width="74.7" height="74.7" rx="22.4" fill="rgba(137,159,242,1.0)"/>
+  <rect x="473.2" y="334.8" width="77.5" height="77.5" rx="23.3" fill="rgba(167,150,236,1.0)"/>
+  <rect x="563.4" y="350.4" width="74.7" height="74.7" rx="22.4" fill="rgba(196,140,229,1.0)"/>
+  <rect x="655.9" y="437.6" width="67.1" height="67.1" rx="20.1" fill="rgba(225,131,223,1.0)"/>
+  <rect x="749.9" y="457.0" width="56.8" height="56.8" rx="17.0" fill="rgba(255,122,217,1.0)"/>
+</svg>

@@ -1230,20 +1230,19 @@
      data-plugin-id="{{ plugin.id }}"
      x-data="{ saving: false, saveError: null, saveSuccess: false }">
     
-    <div class="border-b border-gray-200 pb-4 mb-6">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-lg font-semibold text-gray-900">{{ plugin.name or plugin.id }}</h2>
-                <p class="mt-1 text-sm text-gray-600">{{ plugin.description or 'Plugin configuration' }}</p>
-            </div>
-            <div class="flex items-center space-x-4">
+    <div class="page-head">
+        <div class="min-w-0">
+            <h2>{{ plugin.name or plugin.id }}</h2>
+            <p>{{ plugin.description or 'Plugin configuration' }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
                 <button type="button"
                         onclick="window.previewPluginNow('{{ plugin.id }}')"
-                        class="btn bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 text-sm rounded-md"
+                        class="btn btn-quiet"
                         title="Run this plugin on the display for 60 seconds and open the live preview">
-                    <i class="fas fa-play mr-1"></i>Preview on display
+                    <i class="fas fa-play mr-2"></i>Preview on display
                 </button>
-                <label class="flex items-center cursor-pointer">
+                <label class="chip">
                     <input type="checkbox"
                            id="plugin-enabled-{{ plugin.id }}"
                            name="enabled"
@@ -1259,7 +1258,6 @@
                         {% if plugin.enabled %}Enabled{% else %}Disabled{% endif %}
                     </span>
                 </label>
-            </div>
         </div>
     </div>
 
@@ -1272,10 +1270,10 @@
           hx-on::after-request="handleConfigSave(event, '{{ plugin.id }}')"
           onsubmit="return validatePluginConfigForm(this, '{{ plugin.id }}');">
         
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="plugin-cfg-grid gap-6 items-start">
             {# Plugin Information Panel #}
-            <div class="bg-gray-50 rounded-lg p-4">
-                <h3 class="text-md font-medium text-gray-900 mb-3">Plugin Information</h3>
+            <div class="panel-inset p-4">
+                <h3 class="section-title">Plugin Information</h3>
                 <dl class="space-y-2">
                     <div>
                         <dt class="text-sm font-medium text-gray-500">Name</dt>
@@ -1347,8 +1345,8 @@
             </div>
             
             {# Configuration Form Panel #}
-            <div class="bg-gray-50 rounded-lg p-4">
-                <h3 class="text-md font-medium text-gray-900 mb-3">Configuration</h3>
+            <div class="panel-inset p-4">
+                <h3 class="section-title">Configuration</h3>
                 {{ ui.settings_filter("Filter this plugin's settings…") }}
                 <div class="space-y-4">
                     {% if schema and schema.properties %}
@@ -1463,7 +1461,7 @@
         {% endfor %}
         {% if visible_actions and not has_file_manager_widget.value %}
         <div class="mt-6 pt-4 border-t border-gray-200">
-            <h3 class="text-md font-medium text-gray-900 mb-3">Plugin Actions</h3>
+            <h3 class="section-title">Plugin Actions</h3>
             {% if visible_actions[0].section_description %}
             <p class="text-sm text-gray-600 mb-4">{{ visible_actions[0].section_description }}</p>
             {% endif %}
@@ -1527,36 +1525,37 @@
         </div>
         {% endif %}
         
-        {# Action Buttons #}
-        <div class="flex justify-end space-x-3 mt-6 pt-6 border-t border-gray-200">
+        {# Action Buttons: sticky, so Save is always in reach on a long form #}
+        <div class="action-bar">
+            <button type="button"
+                    onclick="refreshPluginConfig('{{ plugin.id }}')"
+                    class="btn btn-quiet">
+                <i class="fas fa-sync-alt mr-2"></i>Reload
+            </button>
             {% if plugin.portal_active %}
-            <a class="btn bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md"
+            <a class="btn btn-quiet"
                href="http://{{ request.host.split(':')[0] }}:{{ plugin.portal_port }}/"
                target="_blank" rel="noopener noreferrer"
                title="This plugin runs its own web portal on port {{ plugin.portal_port }}">
                 <i class="fas fa-external-link-alt mr-2"></i>Open Portal
             </a>
             {% endif %}
-            <button type="button"
-                    onclick="refreshPluginConfig('{{ plugin.id }}')"
-                    class="btn bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md">
-                <i class="fas fa-sync-alt mr-2"></i>Refresh
-            </button>
+            <span class="spacer"></span>
             {% if not guest_cannot_manage_plugins %}
             <button type="button"
                     hx-post="/api/v3/plugins/update?plugin_id={{ plugin.id }}"
                     hx-swap="none"
                     hx-on::after-request="handlePluginUpdate(event, '{{ plugin.id }}')"
-                    class="btn bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-md">
+                    class="btn btn-quiet">
                 <i class="fas fa-download mr-2"></i>Update
             </button>
             <button type="button"
                     onclick="if(confirm('Are you sure you want to uninstall {{ plugin.name or plugin.id }}?')) uninstallPlugin('{{ plugin.id }}')"
-                    class="btn bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md">
+                    class="btn btn-quiet btn-danger-quiet">
                 <i class="fas fa-trash mr-2"></i>Uninstall
             </button>
             {% endif %}
-            <button type="submit" class="btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center">
+            <button type="submit" class="btn bg-blue-600 text-white flex items-center">
                 <span id="save-indicator-{{ plugin.id }}" class="htmx-indicator mr-2">
                     <i class="fas fa-spinner fa-spin"></i>
                 </span>
