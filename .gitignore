@@ -91,3 +91,28 @@ data/*
 # Per-device instances provisioned by the Fleet Manager (config, plugins, cache, logs): local state, one folder
 # per gift device, sharing this checkout and its virtualenv. See src/instance_paths.py.
 instances/
+
+# Plugins installed through the Plugin Store (official store or ant456/ledmatrix-plugins): each one's real
+# source lives in its own repo, so a copy here is local install state, not something to commit -- committing it
+# would just get silently overwritten by the next Store install anyway (confirmed happening to sky-weather once
+# already). List only the plugin-repos dirs this fork itself provides (bundled defaults or fixed in-tree);
+# everything else under plugin-repos/ is Store-installed and ignored.
+plugin-repos/*
+!plugin-repos/chromaclock-wide/
+!plugin-repos/starlark-apps/
+!plugin-repos/web-ui-info/
+
+# Runtime user uploads into a plugin's own assets dir (e.g. news-arcade's image uploads) -- personal content,
+# not code.
+assets/plugins/*/uploads/
+
+# Windows system fonts (Arial, Tahoma, Verdana, Georgia, Consolas, Impact, Comic Sans MS) copied in locally for
+# testing -- Microsoft-licensed, not ours to redistribute from a public repo. Bundled DejaVu (assets/fonts/
+# linux-compat/) is the real, licensed fallback font_compat.py actually uses; these are unused by any code.
+assets/fonts/Arial*.ttf
+assets/fonts/Comic-Sans-MS*.ttf
+assets/fonts/Consolas*.ttf
+assets/fonts/Georgia*.ttf
+assets/fonts/Impact.ttf
+assets/fonts/Tahoma.ttf
+assets/fonts/Verdana*.ttf
